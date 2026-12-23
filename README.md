@@ -27,7 +27,7 @@ Timado writes each logged session to `Timado/data/sessions.csv`. In Sisyphus, ch
 ## Features
 
 - **Modular setup.** Run either app on its own. Each has its own Electron interface, Python backend, and local storage. The CSV is the only connection you need.
-- **Flexible routines.** Group Timado modules into sections and subsections. In Sisyphus, edit morning habits, evening habits, and hobbies independently.
+- **Flexible routines.** Rename Timado sections, drag modules between submodules, and add your own timer activities. In Sisyphus, edit morning habits, evening habits, and hobbies independently.
 - **A workspace of your own.** Choose light or dark mode, import a trusted Obsidian theme, or adjust the interface with CSS.
 - **Local records.** Session logs, journal entries, pairing credentials, and custom routines stay in ignored folders. Back up both apps’ `data` folders and `Sisyphus/config` separately.
 

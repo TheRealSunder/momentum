@@ -20,7 +20,11 @@ class DesktopTests(unittest.TestCase):
 
     def test_login(self) -> None:
         self.assertEqual(desktop.route(self.root, "--login", self.now), "--morning")
+<<<<<<< HEAD
         handle(self.root, dict(action="morning", checks=["plan", "stretch"], weight="60"), self.now)
+=======
+        handle(self.root, dict(action="morning", checks=["skincare", "brushing"], weight="60"), self.now)
+>>>>>>> origin/master
         self.assertIsNone(desktop.route(self.root, "--login", self.now))
         night = self.now.replace(hour=20)
         self.assertEqual(desktop.route(self.root, "--login", night), "--evening")

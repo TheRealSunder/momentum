@@ -217,10 +217,19 @@ aside {
 }
 .section-picker {
   display: flex;
+<<<<<<< HEAD
+=======
+  align-items: center;
+>>>>>>> origin/master
   gap: 4px;
 }
 .section-picker select {
   flex: 1;
+<<<<<<< HEAD
+=======
+  text-align: center;
+  text-overflow: ellipsis;
+>>>>>>> origin/master
   font-weight: 600;
   background: transparent;
   border-color: transparent;
@@ -337,6 +346,39 @@ header,
 }
 .group {
   padding: 12px 10px 4px;
+<<<<<<< HEAD
+=======
+  overflow-wrap: anywhere;
+}
+.module-zone {
+  border-radius: var(--radius-m);
+}
+.module-zone.drop-target {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--interactive-accent);
+}
+.nav-file-title[draggable] {
+  cursor: grab;
+}
+.drop-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+  padding: 6px 10px;
+  text-align: center;
+  border: 1px dashed var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.section-list small {
+  display: block;
+  color: var(--text-muted);
+}
+.section-list .actions {
+  flex: none;
+}
+.section-list .setting-item:first-of-type,
+.section-list .pair + .setting-item {
+  margin-top: 14px;
+>>>>>>> origin/master
 }
 main {
   flex: 1;
@@ -474,12 +516,23 @@ dialog > * + *,
   line-height: 1.25;
 }
 .segments {
+<<<<<<< HEAD
+=======
+  flex-wrap: wrap;
+  justify-content: center;
+>>>>>>> origin/master
   background: var(--background-secondary);
   border-radius: 9px;
   padding: 4px;
   gap: 2px;
 }
 .segments button {
+<<<<<<< HEAD
+=======
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+>>>>>>> origin/master
   font-size: 13px;
   padding: 6px 12px;
 }
@@ -654,6 +707,17 @@ textarea {
   padding: 12px 20px;
   z-index: 20;
 }
+<<<<<<< HEAD
+=======
+dialog {
+  margin: auto;
+  width: min(360px, 90vw);
+  text-align: center;
+}
+#name .actions {
+  justify-content: center;
+}
+>>>>>>> origin/master
 dialog::backdrop {
   background: #0008;
 }

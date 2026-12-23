@@ -126,6 +126,11 @@ async function action(_, key, val) {
         "stop",
         "skip",
         "section",
+<<<<<<< HEAD
+=======
+        "rename",
+        "addActivity",
+>>>>>>> origin/master
         "restore",
         "archive",
         "group",
@@ -134,7 +139,10 @@ async function action(_, key, val) {
         "move",
         "flag",
         "done",
+<<<<<<< HEAD
         "method",
+=======
+>>>>>>> origin/master
         "settings",
         "report",
         "refresh",
