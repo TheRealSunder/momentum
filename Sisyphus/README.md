@@ -1,6 +1,16 @@
 # Sisyphus Electron
 
-Follow the [Windows setup guide](../README.md#installation) to install Electron and build the tray agent. Then open **Start Sisyphus.cmd**.
+## Start on Windows
+
+For a fresh source checkout, install Node.js 22.12 or newer with npm, Python 3.11 or newer and MinGW-w64. Make sure `python` and `g++` are on PATH. Run these commands in PowerShell from the Sisyphus folder. The second command downloads the Electron executable and must be repeated after each clean install.
+
+```powershell
+npm.cmd ci --include=dev
+.\node_modules\.bin\install-electron.cmd
+g++ -std=c++17 -Os -static -s -mwindows -municode agent/electron.cpp -o SisyphusDesktop.exe -lshell32 -luser32 -lgdi32
+```
+
+Double-click **Start Sisyphus.cmd**. Opening `index.html` in a browser leaves the controls disconnected from Python. The dashboard starts a separate native tray agent for the current Windows session.
 
 - **Today** uses the local 04:00 day boundary. Select a date or use the arrows. Yesterday's review stays available. Morning requires all checks and a positive weight. Evening entries are optional. A blank answer stays unknown. Saved check-ins are final. You can edit the highlight and rating independently.
 - Press **N** on Today or Tasks to add a task. Use Tasks to edit, pause or remove it. Completing a task records it immediately.
@@ -23,7 +33,7 @@ Old highlights.csv entries stay intact and start unrated. New highlights and rev
 
 At login the agent requests the morning form if the behavioral day has no completed morning. At night an outstanding morning takes priority over an evening review at sign-in. Closing or escaping an unsaved check-in leaves it incomplete. A scheduled evening prompt is due at evening_start (default 20:00) or when the agent resumes during that window. No shutdown interception, automatic shutdown or service installation is involved.
 
-Click the tray icon to reopen the dashboard. Right-click for check-ins, new tasks, appearance, reminders and Exit agent. Closing or minimizing the dashboard exits Electron. Minimize restores an open form so you do not lose drafts. The native agent stays active for reminders and the task badge. It no longer records PC activity. Existing power.csv files are left untouched. Enable optional daily reminders by creating `config/reminders.txt` with one line per reminder, such as `10:00|stretch|Take a stretch break`, then exit and restart the agent. Pause applies to configured reminders only for that session.
+Click the tray icon to reopen the dashboard. Right-click for check-ins, new tasks, appearance, reminders and Exit agent. Closing or minimizing the dashboard exits Electron. Minimize restores an open form so you do not lose drafts. The native agent stays active for reminders and the task badge. It no longer records PC activity. Existing power.csv files are left untouched. For optional daily reminders, create `config/reminders.txt` in the Sisyphus folder. Add one line per reminder, such as `10:00|stretch|Take a stretch break`, using a unique ID for each. Exit and restart the agent. Pause applies to configured reminders only for that session.
 
 Rebuild with MinGW-w64 after exiting the agent using `g++ -std=c++17 -Os -Wall -Wextra -Wpedantic -static -s -mwindows -municode agent/electron.cpp -o SisyphusDesktop.exe -lshell32 -luser32 -lgdi32`. The Python launcher desktop.py runs only on demand. The older tools/install.py installer is for the Tk application. Use the startup commands above for Electron.
 

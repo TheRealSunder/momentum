@@ -21,3 +21,12 @@
 Sisyphus/themes/
 Timado/themes/*
 !Timado/themes/Grove/
+
+# Local projects, captures and desktop metadata
+/CVE/
+/Legacy_Sisyphus/
+/Pomodoro/
+/Video/
+*.har
+Thumbs.db
+.DS_Store

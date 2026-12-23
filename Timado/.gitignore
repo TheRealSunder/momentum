@@ -1,5 +1,9 @@
 node_modules/
 data/
 __pycache__/
-focus.mp3
+*.mp3
 Timado.lnk
+
+# Keep the bundled theme, skip user imports.
+/themes/*
+!/themes/Grove/

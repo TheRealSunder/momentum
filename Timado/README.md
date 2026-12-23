@@ -5,9 +5,17 @@ This source project uses Electron for the desktop interface and a local Python p
 ## Start on Windows
 
 1. Install Node.js 22.12 or newer with npm and Python 3.9 or newer. Make sure the Python launcher (py) or python is on PATH.
-2. Run **Start-Timado.cmd** from the source folder. It creates a local shortcut.
+2. If you downloaded a ZIP, extract it first. For existing history, follow the migration steps below before opening the new app.
+3. Open PowerShell in the Timado folder and run both commands. The second command downloads the Electron executable. Repeat it after each clean install.
 
-If the shortcut is missing or you moved the app folder, run **Start-Timado.cmd** once to create or refresh the shortcut in this folder. The first setup needs internet to download Electron if it is missing. Replace any old desktop copy after moving the folder.
+   ```powershell
+   npm.cmd ci --include=dev
+   .\node_modules\.bin\install-electron.cmd
+   ```
+
+4. Double-click **Start-Timado.cmd** to launch Timado and create the purple stopwatch shortcut. Opening `index.html` in a browser leaves the controls disconnected from Python.
+
+You can copy the shortcut to your desktop. If you move the app folder, run **Start-Timado.cmd** again and replace any old desktop copy.
 
 On macOS or Linux, open a terminal in this folder, run `npm ci` once and then `npm start`. The app looks for python3 or python. Set TIMADO_PYTHON to a Python executable path to choose another interpreter.
 

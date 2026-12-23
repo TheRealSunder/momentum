@@ -46,16 +46,30 @@ git clone https://github.com/TheRealSunder/momentum.git
 cd momentum
 ```
 
-**2. Install each app and build the tray agent.** Run these commands from the repository root.
+**2. Install each app and build the tray agent.** Run these commands in PowerShell from the repository root. Each app needs its own copy of Electron. With the pinned version, `npm ci` installs the package, and `install-electron.cmd` downloads the executable that the Windows launcher uses. The first download requires internet access.
 
 ```powershell
-npm.cmd ci --prefix Timado
+cd Timado
+npm.cmd ci --include=dev
+.\node_modules\.bin\install-electron.cmd
+cd ..
+
 cd Sisyphus
-npm.cmd ci
+npm.cmd ci --include=dev
+.\node_modules\.bin\install-electron.cmd
 g++ -std=c++17 -Os -static -s -mwindows -municode agent/electron.cpp -o SisyphusDesktop.exe -lshell32 -luser32 -lgdi32
 cd ..
 ```
 
-**3. Launch both apps.** Double-click [Start-Timado.cmd](Timado/Start-Timado.cmd) and [Start Sisyphus.cmd](Sisyphus/Start%20Sisyphus.cmd) in File Explorer. Finish a focus block in Timado, then open its CSV from **Study** in Sisyphus.
+**3. Launch both apps.** In File Explorer, open each app’s folder and double-click **Start-Timado.cmd** or **Start Sisyphus.cmd**. Finish a focus block in Timado, then open its CSV from **Study** in Sisyphus.
+
+**If you already ran `npm ci` and Electron is missing**, run these commands from the repository root, then retry the launchers. Repeat this step after each clean install.
+
+```powershell
+.\Timado\node_modules\.bin\install-electron.cmd
+.\Sisyphus\node_modules\.bin\install-electron.cmd
+```
+
+**If the window opens but clicks do nothing**, check whether you opened `index.html` in a browser. The controls rely on Electron to communicate with Python. Close the browser tab and use the Windows launcher, or run `npm.cmd start` from the app’s folder to see startup errors in PowerShell.
 
 For music, see the [Timado guide](Timado/README.md). For reminders and launch at sign-in, see the [Sisyphus guide](Sisyphus/README.md). To add browser features later, follow the [optional Edge setup](Edge/README.md).
