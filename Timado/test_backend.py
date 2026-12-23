@@ -4,7 +4,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 
 class StudyTests(unittest.TestCase):
@@ -40,7 +40,8 @@ class StudyTests(unittest.TestCase):
         original = a.current_module
         a.start()
         a.dispatch('settings', {'theme':'Grove', 'focus_min': 10})
-        a.dispatch('select', ['CPTS', a.modules[1], 'Assessment'])
+        a.dispatch('addActivity', 'Assessment')
+        a.dispatch('select', [a.current_section, a.modules[1], 'Assessment'])
         a.end_at -= 1600
         a.tick()
         self.assertEqual(a.mode, 'short_break')
@@ -57,6 +58,76 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(a.rows[1]['activity'], 'Assessment')
         self.assertEqual(self.b.load_settings()['theme'], 'Grove')
 
+    def test_rename(self):
+        a = self.app
+        old, module = a.current_section, a.current_module
+        a.dispatch('group', 'Week 1')
+        a.dispatch('move', 'Week 1')
+        a.dispatch('flag', 'Review')
+        a.start()
+        a.resumed_at -= 90
+        a.stop()
+        a.start()
+        a.dispatch('rename', [old, 'Writing'])
+        self.assertEqual(a.session_section, 'Writing')
+        self.assertEqual(a.rows[0]['section'], 'Writing')
+        self.assertEqual(self.b.read_log()[0]['section'], 'Writing')
+        reopened = self.b.PomodoroApp()
+        self.assertEqual(reopened.current_section, 'Writing')
+        self.assertEqual(reopened.current_module, module)
+        self.assertEqual(reopened.subsections['Week 1'], [module])
+        self.assertEqual(reopened.meta[module]['flags'], ['Review'])
+        self.assertNotIn(old, reopened.selections)
+
+    def test_failed_rename_rolls_back(self):
+        a = self.app
+        old = a.current_section
+        a.dispatch('flag', 'Keep')
+        a.start()
+        a.resumed_at -= 90
+        a.stop()
+        paths = [self.b.LOG_FILE, self.b.SECTIONS_FILE, self.b.META_FILE, self.b.SETTINGS_FILE]
+        before = [path.read_bytes() for path in paths]
+        replace = Path.replace
+
+        def fail_settings(path, destination):
+            if destination == self.b.SETTINGS_FILE:
+                raise PermissionError('Settings locked')
+            return replace(path, destination)
+
+        with patch.object(Path, 'replace', fail_settings), self.assertRaises(PermissionError):
+            a.dispatch('rename', [old, 'Writing'])
+        self.assertEqual(a.current_section, old)
+        self.assertEqual([path.read_bytes() for path in paths], before)
+
+    def test_move_and_archive_other_section(self):
+        a = self.app
+        original, module = a.current_section, a.current_module
+        other = next(k for k in a.sections if k != original)
+        a.dispatch('archive', other)
+        for name in (' ', other.lower()):
+            with self.assertRaises(ValueError):
+                a.dispatch('rename', [original, name])
+        a.dispatch('group', 'Notes')
+        second = a.modules[1]
+        a.dispatch('move', [original, second, 'Notes'])
+        self.assertEqual(a.subsections['Notes'], [second])
+        self.assertEqual(a.current_module, module)
+        a.dispatch('move', [original, second, ''])
+        self.assertIn(second, a.main_modules)
+        self.assertFalse(a.subsections['Notes'])
+
+    def test_custom_activity(self):
+        a = self.app
+        self.assertEqual(a.activities, ['Reading'])
+        a.dispatch('addActivity', ' Writing ')
+        with self.assertRaises(ValueError):
+            a.dispatch('addActivity', 'writing')
+        reopened = self.b.PomodoroApp()
+        reopened.select(a.current_section)
+        self.assertEqual(reopened.activity, 'Writing')
+        self.assertEqual(reopened.activities, ['Reading', 'Writing'])
+
     def test_partial(self):
         a = self.app
         a.start()
@@ -71,11 +142,11 @@ class StudyTests(unittest.TestCase):
     def test_layout(self):
         a = self.app
         for key, value in [('section','日本語'), ('module','Notes'), ('group','A'),
-                           ('move','A'), ('flag','Revision'), ('method',None),
+                           ('move','A'), ('flag','Revision'),
                            ('archive',''), ('restore','日本語')]:
             a.dispatch(key, value)
         self.assertEqual(self.b.load_sections()[0]['日本語']['subsections']['A'], ['Notes'])
-        self.assertEqual(self.b.load_meta()['日本語']['Notes'], {'methodology': True, 'flags':['Revision']})
+        self.assertEqual(self.b.load_meta()['日本語']['Notes']['flags'], ['Revision'])
 
     def test_legacy(self):
         b = self.b

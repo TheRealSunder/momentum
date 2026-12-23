@@ -14,7 +14,6 @@ const fmt = (n) =>
 const iso = (d) =>
   [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join("-");
 const pad = (n) => String(n).padStart(2, "0");
-const activities = ["Reading", "Assessment", "Methodology"];
 const modes = {
   focus: "Focus",
   short_break: "Short break",
@@ -24,6 +23,7 @@ const icons = {
   Focus:
     "M9 2h6M12 2v3M19 7l2-2M12 9v4l3 2 M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
   Insights: "M4 20V10M12 20V4M20 20V14",
+  Sections: "M3 5h7l2 3h9v12H3ZM7 12h10M7 16h6",
   Calendar: "M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7",
   Review: "M5 21V4Q9 1 13 4T21 4V14Q17 17 13 14T5 14",
   Themes:
@@ -158,16 +158,19 @@ function modules() {
           m.toLowerCase().includes(search.toLowerCase()),
         );
         return (
-          (name && !search
+          '<div class="module-zone" data-group="' + h(name) + '">' +
+          (name || groups().length
             ? '<div class="group">' +
-              h(name) +
+              "<span>" + h(name || "Ungrouped") + "</span>" +
+              (name ? '<div class="actions">' +
+              btn("module", icon("plus"), name, "tiny", 'title="New module in this submodule" aria-label="Add module to ' + h(name) + '"') +
               btn(
                 "ungroup",
                 "×",
                 name,
                 "tiny",
-                'title="Remove group and keep modules"',
-              ) +
+                'title="Remove submodule and keep modules"',
+              ) + "</div>" : "") +
               "</div>"
             : "") +
           visible
@@ -181,19 +184,22 @@ function modules() {
                   "<span>" +
                   h(m) +
                   "</span><small>" +
-                  (info(d.section, m).methodology ? "✓ " : "") +
                   (info(d.section, m).flags?.length ? "⚑ " : "") +
                   (mins ? fmt(mins) : "") +
                   "</small>",
                 m,
                 "nav-file-title " + (m === d.module ? "is-active" : ""),
-                'title="' + h(m) + '"',
+                'draggable="true" title="' + h(m) + '"',
               );
             })
-            .join("")
+            .join("") +
+          (name && !items.length ? '<div class="drop-hint">Drop modules here</div>' : "") +
+          "</div>"
         );
       })
-      .join("") || '<p class="empty">No modules found.</p>';
+      .join("");
+  if (!el.querySelector("[data-a=pick]"))
+    el.insertAdjacentHTML("afterbegin", '<p class="empty">No modules found.</p>');
   el.scrollTop = scroll;
   if (!search && el.querySelector(".is-active"))
     el.querySelector(".is-active").scrollIntoView({ block: "nearest" });
@@ -201,7 +207,7 @@ function modules() {
 function render() {
   if (!d) return;
   style();
-  $("nav").innerHTML = ["Focus", "Insights", "Calendar", "Review", "Themes", "Settings"]
+  $("nav").innerHTML = ["Focus", "Sections", "Insights", "Calendar", "Review", "Themes", "Settings"]
     .map((k) => btn("page", icon(k) + "<span>" + k + "</span>", k,
       page === k ? "is-active" : "", 'aria-label="' + k + '"' +
       (page === k ? ' aria-current="page"' : "")))
@@ -209,13 +215,13 @@ function render() {
   const scroll = $("#modules")?.scrollTop || 0;
   $("aside").innerHTML =
     `<div class="brand">${icon("Focus")}Timado</div>
-    <div class="section-picker"><select id="section" aria-label="Study section">
+    <div class="section-picker"><select id="section" aria-label="Section">
     ${options(Object.keys(d.sections), d.section)}</select>
-    ${btn("manage", "•••", "", "tiny", 'title="Manage sections" aria-label="Manage sections"')}</div>
+    ${btn("section", icon("plus"), "", "tiny", 'title="New section" aria-label="New section"')}</div>
     <div class="search">${icon("search")}
     <input type="search" placeholder="Find a module" aria-label="Find a module" value="${h(search)}" id="search"></div>
     <div class="label">Modules <div class="actions">
-    ${btn("group", icon("folder"), "", "tiny", 'title="New group" aria-label="New group"')}
+    ${btn("group", icon("folder"), "", "tiny", 'title="New submodule" aria-label="New submodule"')}
     ${btn("module", icon("plus"), "", "tiny", 'title="New module" aria-label="New module"')}</div></div>
     <div id="modules" class="nav-files-container"></div>
     <section class="daily"><div class="label">Daily goal <span id="percent"></span></div>
@@ -233,6 +239,7 @@ function render() {
     top + '<div class="view-content">' +
     {
       Focus: focus,
+      Sections: sections,
       Themes: appearance,
       Settings: settings,
       Insights: insights,
@@ -243,6 +250,28 @@ function render() {
     "</div>";
   tick();
 }
+function sections() {
+  const active = Object.keys(d.sections);
+  return `<article class="section-list">
+    <div class="pair"><h2>Active sections</h2>${btn("section", icon("plus") + "New section", "", "mod-cta")}</div>
+    ${active.map((name) => {
+      const locked = t.running && t.mode === "focus" && t.section === name;
+      const reason = locked ? "Finish this focus session first" :
+        active.length === 1 ? "Keep one active section" : "";
+      const { modules, subsections } = d.sections[name];
+      const count = modules.length + Object.values(subsections).flat().length;
+      return `<div class="setting-item">
+        <div><strong>${h(name)}</strong><small>${count} module${count === 1 ? "" : "s"}</small></div>
+        <div class="actions">${btn("rename", "Rename", name)}
+        ${btn("archive", "Archive", name, "", reason ? 'disabled title="' + reason + '"' : "")}</div>
+      </div>`;
+    }).join("")}
+  </article>
+  <article class="section-list"><h2>Archived sections</h2>
+    ${d.deleted.map((name) => row(name, btn("restore", "Restore", name))).join("") ||
+      '<p class="empty">No archived sections.</p>'}
+  </article>`;
+}
 function focus() {
   const group = groups().find(([, a]) => a.includes(d.module))?.[0] || "";
   const activity = t.running && t.mode === "focus" ? t.activity : d.activity;
@@ -251,7 +280,12 @@ function focus() {
   );
   return `<div class="columns"><article class="timer">
   <div class="label" id="context"></div><h2 id="target"></h2>
-  <div class="segments">${activities.map((a) => btn("activity", a, a, a === activity ? "is-active" : "", t.running && t.mode === "focus" ? "disabled" : "")).join("")}</div>
+  <div class="segments" role="group" aria-label="Focus activity">
+    ${s.activities.map((a) => btn("activity", h(a), a, a === activity ? "is-active" : "",
+      `aria-pressed="${a === activity}" ${t.running && t.mode === "focus" ? "disabled" : ""}`)).join("")}
+    ${btn("addActivity", icon("plus"), "", "tiny", 'title="Add activity" aria-label="Add activity"' +
+      (t.running && t.mode === "focus" ? " disabled" : ""))}
+  </div>
   <div class="dial"><div><span id="phase"></span><b id="time"></b><small id="cycle"></small></div></div>
   <div class="actions">${btn("toggle", "", "", "mod-cta", 'id="toggle"')}${btn("stop", icon("stop"), "", "", 'id="stop" title="Stop" aria-label="Stop"')}${t.mode !== "focus" ? btn("skip", "Skip") : ""}</div>
   <footer>${btn("mute", icon("music") + (!d.music.startsWith("♪") ? "Set up music" : s.music_muted || !s.music_enabled ? "Music off" : "Music on"), "", "link", 'title="' + h(d.music) + '"')}<span id="edge"></span></footer></article>
@@ -260,11 +294,11 @@ function focus() {
   <div class="pair">Studied <span>${fmt(sum(recent))}</span></div>
   <div class="pair">Last session <span>${h(recent.at(-1)?.date || "None yet")}</span></div>
   ${groups().length ? `
-  <select id="move" aria-label="Move module"><option value="">No group</option>${options(
+  <select id="move" aria-label="Move module"><option value="">Ungrouped</option>${options(
     groups().map(([g]) => g),
     group,
   )}</select>` : ""}
-  <label><input type="checkbox" id="method" ${info().methodology ? "checked" : ""}> Methodology complete</label>`
+  `
       : btn("module", icon("plus") + "Add module", "", "link")
   }</article>
   <article><div class="label">Review flags ${btn("page", "View all", "Review", "link")}</div>${info().flags?.length ? flags() : ""}
@@ -474,23 +508,55 @@ function calendar() {
   <p>Current streak · ${d.stats.streak} days　 Best · ${d.stats.best_streak} days　 This week · ${fmt(d.stats.this_week)}　 Last week · ${fmt(d.stats.last_week)}</p></article>
   <article><h2>${day} · ${fmt(sum(rows))}</h2>${rows.map((r) => row(r.start + " · " + r.module + " / " + r.activity, fmt(r.actual_min))).join("") || "<p>No logged sessions.</p>"}</article>`;
 }
-function promptName(key) {
-  const name = {
-    module: "module",
-    section: "section",
-    group: "subsection",
-    flag: "review flag",
+function promptName(key, previous) {
+  const label = {
+    module: "New module", section: "New section", rename: "Rename section",
+    group: "New submodule", addActivity: "New activity",
   }[key];
-  dlg.innerHTML =
-    '<form id="name"><h2>New ' +
-    name +
-    '</h2><input required autofocus maxlength="160" name="value" placeholder="Name"><div class="actions"><button class="mod-cta" value="' +
-    key +
-    '">Add</button>' +
-    btn("cancel", "Cancel") +
-    "</div></form>";
+  const rename = key === "rename";
+  dlg.innerHTML = `<form id="name"><h2>${label}</h2>
+    <input required autofocus maxlength="160" name="value" aria-label="${label}" placeholder="Name">
+    <div class="actions">${btn("cancel", "Cancel")}
+    <button class="mod-cta" value="${key}">${rename ? "Save" : "Add"}</button></div></form>`;
+  const input = dlg.querySelector("input");
+  if (rename) input.value = previous;
+  input.form.dataset.previous = previous;
   dlg.showModal();
+  input.select();
 }
+
+let drag;
+function clearDrop() {
+  $("#modules .drop-target")?.classList.remove("drop-target");
+}
+document.addEventListener("dragstart", (e) => {
+  const source = e.target.closest("#modules [data-a=pick]");
+  if (!source) return;
+  drag = [d.section, source.dataset.v];
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", source.dataset.v);
+});
+document.addEventListener("dragover", (e) => {
+  if (!drag) return;
+  const zone = e.target.closest(".module-zone");
+  clearDrop();
+  if (!zone) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  zone.classList.add("drop-target");
+});
+document.addEventListener("drop", (e) => {
+  const zone = e.target.closest(".module-zone");
+  if (!drag || !zone) return;
+  e.preventDefault();
+  send("move", [...drag, zone.dataset.group]);
+  clearDrop();
+  drag = null;
+});
+document.addEventListener("dragend", () => {
+  clearDrop();
+  drag = null;
+});
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-a]");
   if (!b) return;
@@ -534,36 +600,26 @@ document.addEventListener("click", (e) => {
           music_muted: s.music_enabled && !s.music_muted,
         });
       break;
-    case "manage":
-      dlg.innerHTML =
-        '<h2>Study sections</h2><div class="actions">' +
-        btn("section", "New section") +
-        btn("archive", "Archive " + h(d.section)) +
-        "</div>" +
-        d.deleted.map((k) => row(k, btn("restore", "Restore", k))).join("") +
-        btn("cancel", "Close");
-      dlg.showModal();
-      break;
     case "cancel":
       dlg.close();
       break;
     case "restore":
-      dlg.close();
+      search = "";
       send(a, v);
       break;
     case "archive":
-      dlg.close();
-      if (confirm("Archive this section? You can restore it later."))
+      if (confirm("Archive " + v + "? You can restore it later."))
         send(a, v);
       break;
     case "ungroup":
-      if (confirm("Remove this group and keep its modules?")) send(a, v);
+      if (confirm("Remove this submodule and keep its modules?")) send(a, v);
       break;
     case "module":
     case "group":
     case "section":
-      dlg.close();
-      promptName(a);
+    case "rename":
+    case "addActivity":
+      promptName(a, v);
       break;
     case "day":
       day = v;
@@ -611,7 +667,7 @@ document.addEventListener("change", (e) => {
     search = "";
     send("select", [value]);
   }
-  if (id === "move" || id === "method") send(id, value);
+  if (id === "move") send(id, value);
   if (id === "theme" || id === "appearance") send("settings", { [id]: value });
   if (id === "range") {
     range = value;
@@ -627,7 +683,9 @@ document.addEventListener("submit", (e) => {
   const f = e.target;
   if (f.id === "name") {
     search = "";
-    send(e.submitter.value, f.elements.value.value);
+    const key = e.submitter.value;
+    const name = f.elements.value.value;
+    send(key, key === "rename" || key === "module" ? [f.dataset.previous, name] : name);
     dlg.close();
   }
   if (f.id === "flag") send("flag", f.elements.flag.value);

@@ -6,6 +6,7 @@ import math
 import time
 import queue
 import shutil
+import tempfile
 import secrets
 import threading
 import datetime as dt
@@ -72,12 +73,8 @@ SUBSECTION_COLORS = (CYAN, GREEN, YELLOW, PURPLE, SEA_GREEN, ORANGE, FROST)
 CAL_COLORS = [BLUE, FROST, SEA_GREEN, GREEN, YELLOW]
 CAL_LABELS = ["< 1h", "1–2h", "2–3h", "3–4h", "4h +"]
 
-ACTIVITIES = ["Reading", "Assessment", "Methodology"]
-ACT_COLORS = {"Reading": CYAN, "Assessment": GREEN, "Methodology": PURPLE,
-              "Unspecified": DISABLED}
 LEGACY_PHASES = {"Enumeration", "Pre-exploit", "Post-exploit", "Lateral movement"}
 DEFAULT_SECTION = "CPTS"
-NO_SUBSECTION = "No subsection"
 
 # (name, start hour, end hour); late night wraps past midnight (23 -> 29 = 5 AM)
 TIME_BANDS = [("Morning", 5, 12), ("Afternoon", 12, 18),
@@ -154,9 +151,9 @@ def load_settings():
     return settings
 
 
-def save_settings(settings):
+def save_settings(settings, path=SETTINGS_FILE):
     DATA_DIR.mkdir(exist_ok=True)
-    SETTINGS_FILE.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
 
 def load_modules():
@@ -201,12 +198,12 @@ def load_sections():
     return sections, {}
 
 
-def save_sections(active, deleted):
-    tmp = SECTIONS_FILE.with_suffix(".tmp")
+def save_sections(active, deleted, path=SECTIONS_FILE):
+    tmp = path.with_suffix(".tmp")
     data = {"version": 3, "active": active, "deleted": deleted}
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n",
                    encoding="utf-8")
-    tmp.replace(SECTIONS_FILE)
+    tmp.replace(path)
 
 
 def load_meta():
@@ -222,19 +219,19 @@ def load_meta():
     return meta
 
 
-def save_meta(meta):
+def save_meta(meta, path=META_FILE):
     DATA_DIR.mkdir(exist_ok=True)
-    tmp = META_FILE.with_suffix(".tmp")
+    tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps({"version": 2, "sections": meta}, indent=2,
                              ensure_ascii=False), encoding="utf-8")
-    tmp.replace(META_FILE)
+    tmp.replace(path)
 
 
-def meta_for(meta, name):
-    m = meta.setdefault(name, {})
-    m.setdefault("methodology", False)
-    m.setdefault("flags", [])
-    return m
+def unique_name(value, existing):
+    name = value.strip()
+    if not name or name.casefold() in {x.casefold() for x in existing}:
+        raise ValueError("Choose a unique, nonempty name.")
+    return name
 
 
 def migrate_log():
@@ -856,6 +853,7 @@ class PomodoroApp:
         DATA_DIR.mkdir(exist_ok=True)
         migrate_log()
         self.settings = load_settings()
+        self.activities = self.settings.setdefault("activities", ["Reading"])
         self.sections, self.deleted_sections = load_sections()
         self.section_meta = load_meta()
         self.selections = self.settings.setdefault("section_selections", {})
@@ -922,7 +920,7 @@ class PomodoroApp:
 
     def saved_activity(self):
         activity = self.selections.get(self.current_section, {}).get("activity")
-        return activity if activity in ACTIVITIES else "Reading"
+        return activity if activity in self.activities else "Reading"
 
     def remember_selection(self):
         self.settings["last_section"] = self.current_section
@@ -1128,6 +1126,8 @@ class PomodoroApp:
     def select(self, section, module=None, activity=None):
         if section not in self.sections:
             raise ValueError("Unknown section")
+        if activity is not None and activity not in self.activities:
+            raise ValueError("Unknown activity")
         self.current_section = section
         self.restore_selection()
         if module is not None:
@@ -1136,6 +1136,68 @@ class PomodoroApp:
             self.current_module = next(iter(self.modules), "")
         self.activity = activity or self.saved_activity()
         self.remember_selection()
+
+    def rename_section(self, old, new):
+        if old not in self.sections:
+            raise ValueError("Unknown section")
+        new = unique_name(new, (key for key in [*self.sections, *self.deleted_sections] if key != old))
+        if old == new:
+            return
+
+        def renamed(mapping):
+            return {new if k == old else k: v for k, v in mapping.items()}
+
+        sections = renamed(self.sections)
+        meta = renamed(self.section_meta)
+        current = new if old == self.current_section else self.current_section
+        settings = dict(self.settings, last_section=current,
+                        section_selections=renamed(self.selections))
+        # Prepare all replacements before changing the live files. A locked CSV
+        # must not leave settings or review flags pointing at a different name.
+        with tempfile.TemporaryDirectory(dir=DATA_DIR) as folder:
+            stage = Path(folder)
+            save_sections(sections, self.deleted_sections, stage / SECTIONS_FILE.name)
+            save_meta(meta, stage / META_FILE.name)
+            save_settings(settings, stage / SETTINGS_FILE.name)
+            paths = [SECTIONS_FILE, META_FILE, SETTINGS_FILE]
+            if LOG_FILE.exists() and LOG_FILE.stat().st_size:
+                with LOG_FILE.open(newline="", encoding="utf-8") as src, \
+                     (stage / LOG_FILE.name).open("w", newline="", encoding="utf-8") as dst:
+                    reader, writer = csv.reader(src), csv.writer(dst)
+                    header = next(reader)
+                    index = header.index("section")
+                    writer.writerow(header)
+                    changed = False
+                    for row in reader:
+                        if len(row) > index and row[index] == old:
+                            row[index] = new
+                            changed = True
+                        writer.writerow(row)
+                if changed:
+                    paths.insert(0, LOG_FILE)
+            replaced = []
+            try:
+                for path in paths:
+                    backup = stage / (path.name + ".bak")
+                    if path.exists():
+                        shutil.copy2(path, backup)
+                    (stage / path.name).replace(path)
+                    replaced.append((path, backup))
+            except OSError:
+                for path, backup in reversed(replaced):
+                    if backup.exists():
+                        backup.replace(path)
+                    else:
+                        path.unlink()
+                raise
+        self.sections, self.section_meta, self.settings = sections, meta, settings
+        self.selections = settings["section_selections"]
+        self.current_section = current
+        if self.session_section == old:
+            self.session_section = new
+        for row in self.rows:
+            if row["section"] == old:
+                row["section"] = new
 
     def dispatch(self, action, value=None):
         s = self.settings
@@ -1150,49 +1212,57 @@ class PomodoroApp:
             self.stop()
         elif action == "skip":
             self.skip_break()
+        elif action == "rename":
+            self.rename_section(*value)
+        elif action == "addActivity":
+            name = unique_name(value, self.activities)
+            self.activities.append(name)
+            self.select(section, self.current_module, name)
         elif action in ("section", "restore", "archive", "group", "ungroup", "module", "move"):
-            name = value.strip()
-            if action in ("section", "group", "module"):
-                existing = {"section":[*self.sections, *self.deleted_sections],
-                            "group":[*self.subsections, NO_SUBSECTION], "module":self.modules}[action]
-                if not name or name.casefold() in {x.casefold() for x in existing}:
-                    raise ValueError("Choose a unique, nonempty name.")
+            selected = None
             if action == "section":
+                name = unique_name(value, [*self.sections, *self.deleted_sections])
                 self.sections[name] = {"modules":[], "subsections":{}}
                 section = name
             elif action == "archive":
-                if len(self.sections) == 1 or (self.running and section == self.session_section):
+                target = value or section
+                if len(self.sections) == 1 or (self.running and self.mode == "focus" and target == self.session_section):
                     raise ValueError("Keep one active section and finish the current session first.")
-                self.deleted_sections[section] = self.sections.pop(section)
-                section = next(iter(self.sections))
+                self.deleted_sections[target] = self.sections.pop(target)
+                if section == target:
+                    section = next(iter(self.sections))
             elif action == "restore":
-                self.sections[name] = self.deleted_sections.pop(name)
-                section = name
+                self.sections[value] = self.deleted_sections.pop(value)
+                section = value
             elif action == "group":
+                name = unique_name(value, [*self.subsections, "Ungrouped"])
                 self.subsections[name] = []
             elif action == "ungroup":
-                self.main_modules.extend(self.subsections.pop(name))
+                self.main_modules.extend(self.subsections.pop(value))
             elif action == "module":
-                self.main_modules.append(name)
+                group, name = value if isinstance(value, list) else ("", value)
+                selected = unique_name(name, self.modules)
+                dest = self.subsections[group] if group else self.main_modules
+                dest.append(selected)
             elif action == "move":
+                source, module, name = value if isinstance(value, list) else (section, self.current_module, value)
+                if source != section:
+                    raise ValueError("Section changed. Drag the module again.")
+                if module not in self.modules or (name and name not in self.subsections):
+                    raise ValueError("Unknown module or submodule.")
                 dest = self.subsections[name] if name else self.main_modules
-                for group in [self.main_modules, *self.subsections.values()]:
-                    if self.current_module in group:
-                        group.remove(self.current_module)
-                        dest.append(self.current_module)
-                        break
+                if module not in dest:
+                    self.subsections.get(self.subsection_for(module), self.main_modules).remove(module)
+                    dest.append(module)
             save_sections(self.sections, self.deleted_sections)
-            self.select(section, name if action == "module" else None)
-        elif action in ("flag", "done", "method"):
+            self.select(section, selected)
+        elif action in ("flag", "done"):
             if action == "done":
                 sec, mod, idx = value
                 self.section_meta[sec][mod]["flags"].pop(idx)
-            elif self.current_module:
-                info = meta_for(self.meta, self.current_module)
-                if action == "method":
-                    info["methodology"] = not info["methodology"]
-                elif value.strip():
-                    info["flags"].append(value.strip())
+            elif self.current_module and value.strip():
+                info = self.meta.setdefault(self.current_module, {})
+                info.setdefault("flags", []).append(value.strip())
             save_meta(self.section_meta)
         elif action == "settings":
             for key in ("allow","block"):
