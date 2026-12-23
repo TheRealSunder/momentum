@@ -33,11 +33,6 @@ class Settings:
 
 
 DEFAULT_LISTS = {
-<<<<<<< HEAD
-    "morning": (Habit("plan", "Plan the day"), Habit("stretch", "Stretch")),
-    "evening": (Habit("tidy", "Tidy workspace"), Habit("reflect", "Reflect")),
-    "hobbies": (Habit("art", "Drawing"), Habit("reading", "Reading")),
-=======
     "morning": (Habit("skincare", "Skincare"), Habit("brushing", "Brush teeth")),
     "evening": (
         Habit("brushing", "Brush teeth"), Habit("flossing", "Floss"),
@@ -48,7 +43,6 @@ DEFAULT_LISTS = {
         Habit("handwriting", "Handwriting practice"),
         Habit("photography", "Photography"), Habit("cooking", "Cooking"),
     ),
->>>>>>> origin/master
 }
 
 

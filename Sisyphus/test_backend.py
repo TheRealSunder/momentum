@@ -53,17 +53,10 @@ class WorkspaceTests(unittest.TestCase):
         self.time = self.time.replace(hour=4)
         self.assertEqual(str(self.call("load")["day"]), "2026-08-20")
         with self.assertRaises(ValueError):
-<<<<<<< HEAD
-            self.call("morning", day=str(old), checks=["plan", "stretch"], weight="50")
-
-    def test_weight(self) -> None:
-        checks = ["stretch", "plan"]
-=======
             self.call("morning", day=str(old), checks=["skincare", "brushing"], weight="50")
 
     def test_weight(self) -> None:
         checks = ["brushing", "skincare"]
->>>>>>> origin/master
         for bad in ["-2", "NaN", "Infinity", "0"]:
             with self.assertRaises(ValueError):
                 self.call("morning", checks=checks, weight=bad)
@@ -73,17 +66,10 @@ class WorkspaceTests(unittest.TestCase):
     def test_review(self) -> None:
         day = "2026-08-18"
         note = 'One, "two"\nthree'
-<<<<<<< HEAD
-        self.call("review", day=day, hygiene={}, practice={"art": {"practiced": True}}, note=note, checks={})
-        self.assertFalse(self.call("load")["reviewed"])
-        self.assertEqual(self.call("history")["notes"][day], note)
-        self.assertEqual(self.call("history")["hobbies"][day]["art"]["minutes"], "")
-=======
         self.call("review", day=day, hygiene={}, practice={"guitar": {"practiced": True}}, note=note, checks={})
         self.assertFalse(self.call("load")["reviewed"])
         self.assertEqual(self.call("history")["notes"][day], note)
         self.assertEqual(self.call("history")["hobbies"][day]["guitar"]["minutes"], "")
->>>>>>> origin/master
 
     def test_rating_edit_and_review(self) -> None:
         day = "2026-08-19"

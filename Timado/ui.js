@@ -14,10 +14,6 @@ const fmt = (n) =>
 const iso = (d) =>
   [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join("-");
 const pad = (n) => String(n).padStart(2, "0");
-<<<<<<< HEAD
-const activities = ["Reading", "Assessment", "Methodology"];
-=======
->>>>>>> origin/master
 const modes = {
   focus: "Focus",
   short_break: "Short break",
@@ -27,10 +23,7 @@ const icons = {
   Focus:
     "M9 2h6M12 2v3M19 7l2-2M12 9v4l3 2 M20 13a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
   Insights: "M4 20V10M12 20V4M20 20V14",
-<<<<<<< HEAD
-=======
   Sections: "M3 5h7l2 3h9v12H3ZM7 12h10M7 16h6",
->>>>>>> origin/master
   Calendar: "M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7",
   Review: "M5 21V4Q9 1 13 4T21 4V14Q17 17 13 14T5 14",
   Themes:
@@ -91,7 +84,10 @@ let d,
   day = iso(date),
   toastId;
 const main = $("main"),
-  dlg = $("dialog");
+  dlg = $("dialog"),
+  contextMenu = $("#context-menu");
+let contextTarget;
+const selectedModules = new Set();
 function toast(msg) {
   $("#toast").textContent = msg;
   $("#toast").hidden = false;
@@ -165,30 +161,19 @@ function modules() {
           m.toLowerCase().includes(search.toLowerCase()),
         );
         return (
-<<<<<<< HEAD
-          (name && !search
-            ? '<div class="group">' +
-              h(name) +
-=======
           '<div class="module-zone" data-group="' + h(name) + '">' +
           (name || groups().length
-            ? '<div class="group">' +
+            ? '<div class="group"' + (name ? ' data-context-group="' + h(name) + '" tabindex="0"' : "") + '>' +
               "<span>" + h(name || "Ungrouped") + "</span>" +
               (name ? '<div class="actions">' +
-              btn("module", icon("plus"), name, "tiny", 'title="New module in this submodule" aria-label="Add module to ' + h(name) + '"') +
->>>>>>> origin/master
+              btn("module", icon("plus"), name, "tiny", 'title="New module in this subsection" aria-label="Add module to ' + h(name) + '"') +
               btn(
                 "ungroup",
                 "×",
                 name,
                 "tiny",
-<<<<<<< HEAD
-                'title="Remove group and keep modules"',
-              ) +
-=======
-                'title="Remove submodule and keep modules"',
+                'title="Remove subsection and keep modules"',
               ) + "</div>" : "") +
->>>>>>> origin/master
               "</div>"
             : "") +
           visible
@@ -202,25 +187,13 @@ function modules() {
                   "<span>" +
                   h(m) +
                   "</span><small>" +
-<<<<<<< HEAD
-                  (info(d.section, m).methodology ? "✓ " : "") +
-=======
->>>>>>> origin/master
                   (info(d.section, m).flags?.length ? "⚑ " : "") +
                   (mins ? fmt(mins) : "") +
                   "</small>",
                 m,
-                "nav-file-title " + (m === d.module ? "is-active" : ""),
-<<<<<<< HEAD
-                'title="' + h(m) + '"',
-              );
-            })
-            .join("")
-        );
-      })
-      .join("") || '<p class="empty">No modules found.</p>';
-=======
-                'draggable="true" title="' + h(m) + '"',
+                "nav-file-title " + (m === d.module ? "is-active" : "") +
+                  (selectedModules.has(m) ? " is-selected" : ""),
+                'draggable="true" aria-pressed="' + selectedModules.has(m) + '" title="' + h(m) + '"',
               );
             })
             .join("") +
@@ -231,19 +204,15 @@ function modules() {
       .join("");
   if (!el.querySelector("[data-a=pick]"))
     el.insertAdjacentHTML("afterbegin", '<p class="empty">No modules found.</p>');
->>>>>>> origin/master
   el.scrollTop = scroll;
   if (!search && el.querySelector(".is-active"))
     el.querySelector(".is-active").scrollIntoView({ block: "nearest" });
 }
 function render() {
   if (!d) return;
+  closeContextMenu();
   style();
-<<<<<<< HEAD
-  $("nav").innerHTML = ["Focus", "Insights", "Calendar", "Review", "Themes", "Settings"]
-=======
   $("nav").innerHTML = ["Focus", "Sections", "Insights", "Calendar", "Review", "Themes", "Settings"]
->>>>>>> origin/master
     .map((k) => btn("page", icon(k) + "<span>" + k + "</span>", k,
       page === k ? "is-active" : "", 'aria-label="' + k + '"' +
       (page === k ? ' aria-current="page"' : "")))
@@ -251,23 +220,13 @@ function render() {
   const scroll = $("#modules")?.scrollTop || 0;
   $("aside").innerHTML =
     `<div class="brand">${icon("Focus")}Timado</div>
-<<<<<<< HEAD
-    <div class="section-picker"><select id="section" aria-label="Study section">
-    ${options(Object.keys(d.sections), d.section)}</select>
-    ${btn("manage", "•••", "", "tiny", 'title="Manage sections" aria-label="Manage sections"')}</div>
-    <div class="search">${icon("search")}
-    <input type="search" placeholder="Find a module" aria-label="Find a module" value="${h(search)}" id="search"></div>
-    <div class="label">Modules <div class="actions">
-    ${btn("group", icon("folder"), "", "tiny", 'title="New group" aria-label="New group"')}
-=======
-    <div class="section-picker"><select id="section" aria-label="Section">
+    <div class="section-picker" data-context-section="${h(d.section)}"><select id="section" aria-label="Section">
     ${options(Object.keys(d.sections), d.section)}</select>
     ${btn("section", icon("plus"), "", "tiny", 'title="New section" aria-label="New section"')}</div>
     <div class="search">${icon("search")}
     <input type="search" placeholder="Find a module" aria-label="Find a module" value="${h(search)}" id="search"></div>
     <div class="label">Modules <div class="actions">
-    ${btn("group", icon("folder"), "", "tiny", 'title="New submodule" aria-label="New submodule"')}
->>>>>>> origin/master
+    ${btn("group", icon("folder"), "", "tiny", 'title="New subsection" aria-label="New subsection"')}
     ${btn("module", icon("plus"), "", "tiny", 'title="New module" aria-label="New module"')}</div></div>
     <div id="modules" class="nav-files-container"></div>
     <section class="daily"><div class="label">Daily goal <span id="percent"></span></div>
@@ -280,15 +239,12 @@ function render() {
   const top = `<header>${panelButton("left", "modules")}<h1>${page}</h1>
     <span>${new Date().toLocaleDateString("en", {
       weekday: "long", month: "long", day: "numeric",
-    })}</span>${page === "Focus" ? panelButton("right", "module details") : ""}</header>`;
+    })}</span>${page === "Focus" ? panelButton("right", "review flags") : ""}</header>`;
   main.innerHTML =
     top + '<div class="view-content">' +
     {
       Focus: focus,
-<<<<<<< HEAD
-=======
       Sections: sections,
->>>>>>> origin/master
       Themes: appearance,
       Settings: settings,
       Insights: insights,
@@ -299,19 +255,20 @@ function render() {
     "</div>";
   tick();
 }
-<<<<<<< HEAD
-=======
+function archiveRestriction(name) {
+  if (t.running && t.mode === "focus" && t.section === name)
+    return "Finish this focus session first";
+  return Object.keys(d.sections).length === 1 ? "Keep one active section" : "";
+}
 function sections() {
   const active = Object.keys(d.sections);
   return `<article class="section-list">
     <div class="pair"><h2>Active sections</h2>${btn("section", icon("plus") + "New section", "", "mod-cta")}</div>
     ${active.map((name) => {
-      const locked = t.running && t.mode === "focus" && t.section === name;
-      const reason = locked ? "Finish this focus session first" :
-        active.length === 1 ? "Keep one active section" : "";
+      const reason = archiveRestriction(name);
       const { modules, subsections } = d.sections[name];
       const count = modules.length + Object.values(subsections).flat().length;
-      return `<div class="setting-item">
+      return `<div class="setting-item" data-context-section="${h(name)}">
         <div><strong>${h(name)}</strong><small>${count} module${count === 1 ? "" : "s"}</small></div>
         <div class="actions">${btn("rename", "Rename", name)}
         ${btn("archive", "Archive", name, "", reason ? 'disabled title="' + reason + '"' : "")}</div>
@@ -323,49 +280,26 @@ function sections() {
       '<p class="empty">No archived sections.</p>'}
   </article>`;
 }
->>>>>>> origin/master
 function focus() {
-  const group = groups().find(([, a]) => a.includes(d.module))?.[0] || "";
   const activity = t.running && t.mode === "focus" ? t.activity : d.activity;
-  const recent = d.rows.filter(
-    (r) => r.section === d.section && r.module === d.module,
-  );
+  const activityLocked = t.running && t.mode === "focus";
   return `<div class="columns"><article class="timer">
   <div class="label" id="context"></div><h2 id="target"></h2>
-<<<<<<< HEAD
-  <div class="segments">${activities.map((a) => btn("activity", a, a, a === activity ? "is-active" : "", t.running && t.mode === "focus" ? "disabled" : "")).join("")}</div>
-=======
   <div class="segments" role="group" aria-label="Focus activity">
     ${s.activities.map((a) => btn("activity", h(a), a, a === activity ? "is-active" : "",
-      `aria-pressed="${a === activity}" ${t.running && t.mode === "focus" ? "disabled" : ""}`)).join("")}
+      `aria-pressed="${a === activity}" aria-disabled="${activityLocked}"`)).join("")}
     ${btn("addActivity", icon("plus"), "", "tiny", 'title="Add activity" aria-label="Add activity"' +
       (t.running && t.mode === "focus" ? " disabled" : ""))}
   </div>
->>>>>>> origin/master
   <div class="dial"><div><span id="phase"></span><b id="time"></b><small id="cycle"></small></div></div>
   <div class="actions">${btn("toggle", "", "", "mod-cta", 'id="toggle"')}${btn("stop", icon("stop"), "", "", 'id="stop" title="Stop" aria-label="Stop"')}${t.mode !== "focus" ? btn("skip", "Skip") : ""}</div>
-  <footer>${btn("mute", icon("music") + (!d.music.startsWith("♪") ? "Set up music" : s.music_muted || !s.music_enabled ? "Music off" : "Music on"), "", "link", 'title="' + h(d.music) + '"')}<span id="edge"></span></footer></article>
-  <div class="stack"><article><div class="label">Module details</div>
-  ${d.module ? `<h3>${h(d.module)}</h3>
-  <div class="pair">Studied <span>${fmt(sum(recent))}</span></div>
-  <div class="pair">Last session <span>${h(recent.at(-1)?.date || "None yet")}</span></div>
-  ${groups().length ? `
-<<<<<<< HEAD
-  <select id="move" aria-label="Move module"><option value="">No group</option>${options(
-    groups().map(([g]) => g),
-    group,
-  )}</select>` : ""}
-  <label><input type="checkbox" id="method" ${info().methodology ? "checked" : ""}> Methodology complete</label>`
-=======
-  <select id="move" aria-label="Move module"><option value="">Ungrouped</option>${options(
-    groups().map(([g]) => g),
-    group,
-  )}</select>` : ""}
-  `
->>>>>>> origin/master
-      : btn("module", icon("plus") + "Add module", "", "link")
-  }</article>
-  <article><div class="label">Review flags ${btn("page", "View all", "Review", "link")}</div>${info().flags?.length ? flags() : ""}
+  <footer><div class="music-controls">
+    ${btn("mute", icon("music") + (!d.music.startsWith("♪") ? "Set up music" : s.music_muted || !s.music_enabled ? "Music off" : "Music on"), "", "link", 'title="' + h(d.music) + '"')}
+    <label for="focus-volume">Volume</label>
+    <input id="focus-volume" type="range" min="0" max="100" value="${h(s.music_volume)}">
+    <output id="focus-volume-value" for="focus-volume">${h(s.music_volume)}%</output>
+  </div><span id="edge"></span></footer></article>
+  <div class="stack"><article><div class="label">Review flags ${btn("page", "View all", "Review", "link")}</div>${d.module ? flags() : '<p class="empty">Choose a module to add a review flag.</p>'}
   ${d.module ? '<form id="flag"><input name="flag" aria-label="Review flag" placeholder="Flag for review…" required><button aria-label="Add flag">＋</button></form>' : ""}</article></div></div>`;
 }
 function tick() {
@@ -572,31 +506,13 @@ function calendar() {
   <p>Current streak · ${d.stats.streak} days　 Best · ${d.stats.best_streak} days　 This week · ${fmt(d.stats.this_week)}　 Last week · ${fmt(d.stats.last_week)}</p></article>
   <article><h2>${day} · ${fmt(sum(rows))}</h2>${rows.map((r) => row(r.start + " · " + r.module + " / " + r.activity, fmt(r.actual_min))).join("") || "<p>No logged sessions.</p>"}</article>`;
 }
-<<<<<<< HEAD
-function promptName(key) {
-  const name = {
-    module: "module",
-    section: "section",
-    group: "subsection",
-    flag: "review flag",
-  }[key];
-  dlg.innerHTML =
-    '<form id="name"><h2>New ' +
-    name +
-    '</h2><input required autofocus maxlength="160" name="value" placeholder="Name"><div class="actions"><button class="mod-cta" value="' +
-    key +
-    '">Add</button>' +
-    btn("cancel", "Cancel") +
-    "</div></form>";
-  dlg.showModal();
-}
-=======
 function promptName(key, previous) {
   const label = {
     module: "New module", section: "New section", rename: "Rename section",
-    group: "New submodule", addActivity: "New activity",
+    group: "New subsection", addActivity: "New activity",
+    renameActivity: "Rename activity", renameGroup: "Rename subsection",
   }[key];
-  const rename = key === "rename";
+  const rename = key.startsWith("rename");
   dlg.innerHTML = `<form id="name"><h2>${label}</h2>
     <input required autofocus maxlength="160" name="value" aria-label="${label}" placeholder="Name">
     <div class="actions">${btn("cancel", "Cancel")}
@@ -604,9 +520,57 @@ function promptName(key, previous) {
   const input = dlg.querySelector("input");
   if (rename) input.value = previous;
   input.form.dataset.previous = previous;
+  input.form.dataset.section = d.section;
   dlg.showModal();
   input.select();
 }
+
+function closeContextMenu(restoreFocus = false) {
+  const target = contextTarget;
+  contextTarget = null;
+  contextMenu.hidden = true;
+  if (restoreFocus) target?.focus();
+}
+document.addEventListener("contextmenu", (e) => {
+  closeContextMenu();
+  const target = e.target.closest("[data-a=activity], [data-context-group], [data-context-section]");
+  if (!target || dlg.open) return;
+  const { contextGroup, contextSection, v } = target.dataset;
+  const name = contextGroup ?? contextSection ?? v;
+  let rename = "renameActivity", remove = "removeActivity", reason = "";
+  if (contextGroup !== undefined) {
+    rename = "renameGroup";
+    remove = "ungroup";
+  } else if (contextSection !== undefined) {
+    rename = "rename";
+    remove = "archive";
+    reason = archiveRestriction(name);
+  } else if (s.activities.length === 1) {
+    reason = "Keep at least one activity";
+  } else if (t.running && t.mode === "focus" && t.activity === name) {
+    reason = "Finish this focus session first";
+  }
+
+  e.preventDefault();
+  contextTarget = target.contains(document.activeElement) ? document.activeElement : target;
+  contextMenu.setAttribute("aria-label", name);
+  contextMenu.innerHTML = btn(rename, "Rename", name, "", 'role="menuitem"') +
+    btn(remove, remove === "archive" ? "Remove (archive)" : "Remove", name, "",
+      'role="menuitem"' + (reason ? ' disabled title="' + h(reason) + '"' : ""));
+  contextMenu.hidden = false;
+  const bounds = target.getBoundingClientRect();
+  const x = e.clientX || bounds.left;
+  const y = e.clientY || bounds.bottom;
+  contextMenu.style.left = Math.max(0, Math.min(x, innerWidth - contextMenu.offsetWidth)) + "px";
+  contextMenu.style.top = Math.max(0, Math.min(y, innerHeight - contextMenu.offsetHeight)) + "px";
+  contextMenu.firstElementChild.focus();
+});
+document.addEventListener("pointerdown", (e) => {
+  if (!contextMenu.contains(e.target)) closeContextMenu();
+});
+contextMenu.addEventListener("focusout", (e) => {
+  if (!contextMenu.contains(e.relatedTarget)) closeContextMenu();
+});
 
 let drag;
 function clearDrop() {
@@ -615,7 +579,8 @@ function clearDrop() {
 document.addEventListener("dragstart", (e) => {
   const source = e.target.closest("#modules [data-a=pick]");
   if (!source) return;
-  drag = [d.section, source.dataset.v];
+  const module = source.dataset.v;
+  drag = [d.section, selectedModules.has(module) ? [...selectedModules] : [module]];
   e.dataTransfer.effectAllowed = "move";
   e.dataTransfer.setData("text/plain", source.dataset.v);
 });
@@ -640,10 +605,10 @@ document.addEventListener("dragend", () => {
   clearDrop();
   drag = null;
 });
->>>>>>> origin/master
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-a]");
   if (!b) return;
+  closeContextMenu(contextMenu.contains(b));
   const { a, v } = b.dataset;
   switch (a) {
     case "panel": {
@@ -664,11 +629,20 @@ document.addEventListener("click", (e) => {
       send("select", JSON.parse(v));
       break;
     case "pick":
+      if (e.ctrlKey || e.metaKey) {
+        if (selectedModules.has(v)) selectedModules.delete(v);
+        else selectedModules.add(v);
+        b.classList.toggle("is-selected", selectedModules.has(v));
+        b.setAttribute("aria-pressed", String(selectedModules.has(v)));
+        break;
+      }
+      selectedModules.clear();
       page = "Focus";
       send("select", [d.section, v]);
       break;
     case "activity":
-      send("select", [d.section, d.module, v]);
+      if (b.getAttribute("aria-disabled") !== "true")
+        send("select", [d.section, d.module, v]);
       break;
     case "done":
       send(a, JSON.parse(v));
@@ -684,35 +658,10 @@ document.addEventListener("click", (e) => {
           music_muted: s.music_enabled && !s.music_muted,
         });
       break;
-<<<<<<< HEAD
-    case "manage":
-      dlg.innerHTML =
-        '<h2>Study sections</h2><div class="actions">' +
-        btn("section", "New section") +
-        btn("archive", "Archive " + h(d.section)) +
-        "</div>" +
-        d.deleted.map((k) => row(k, btn("restore", "Restore", k))).join("") +
-        btn("cancel", "Close");
-      dlg.showModal();
-      break;
-=======
->>>>>>> origin/master
     case "cancel":
       dlg.close();
       break;
     case "restore":
-<<<<<<< HEAD
-      dlg.close();
-      send(a, v);
-      break;
-    case "archive":
-      dlg.close();
-      if (confirm("Archive this section? You can restore it later."))
-        send(a, v);
-      break;
-    case "ungroup":
-      if (confirm("Remove this group and keep its modules?")) send(a, v);
-=======
       search = "";
       send(a, v);
       break;
@@ -721,20 +670,19 @@ document.addEventListener("click", (e) => {
         send(a, v);
       break;
     case "ungroup":
-      if (confirm("Remove this submodule and keep its modules?")) send(a, v);
->>>>>>> origin/master
+      if (confirm("Remove this subsection and move its modules to Ungrouped?")) send(a, v);
+      break;
+    case "removeActivity":
+      if (confirm("Remove " + v + " from your activities?")) send(a, v);
       break;
     case "module":
     case "group":
     case "section":
-<<<<<<< HEAD
-      dlg.close();
-      promptName(a);
-=======
     case "rename":
+    case "renameActivity":
+    case "renameGroup":
     case "addActivity":
       promptName(a, v);
->>>>>>> origin/master
       break;
     case "day":
       day = v;
@@ -765,8 +713,26 @@ document.addEventListener("input", (e) => {
     search = e.target.value;
     modules();
   }
+  if (e.target.id === "focus-volume") {
+    $("#focus-volume-value").value = e.target.value + "%";
+    send("volumePreview", e.target.valueAsNumber);
+  }
 });
 document.addEventListener("keydown", (e) => {
+  if (!contextMenu.hidden) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeContextMenu(true);
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const items = [...contextMenu.querySelectorAll("button:enabled")];
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+      return;
+    }
+  }
   if ((e.ctrlKey || e.metaKey) && e.key === "f") {
     e.preventDefault();
     if (document.body.hasAttribute("data-hide-left"))
@@ -782,11 +748,10 @@ document.addEventListener("change", (e) => {
     search = "";
     send("select", [value]);
   }
-<<<<<<< HEAD
-  if (id === "move" || id === "method") send(id, value);
-=======
-  if (id === "move") send(id, value);
->>>>>>> origin/master
+  if (id === "focus-volume") {
+    s.music_volume = e.target.valueAsNumber;
+    send("volume", s.music_volume);
+  }
   if (id === "theme" || id === "appearance") send("settings", { [id]: value });
   if (id === "range") {
     range = value;
@@ -802,13 +767,12 @@ document.addEventListener("submit", (e) => {
   const f = e.target;
   if (f.id === "name") {
     search = "";
-<<<<<<< HEAD
-    send(e.submitter.value, f.elements.value.value);
-=======
     const key = e.submitter.value;
     const name = f.elements.value.value;
-    send(key, key === "rename" || key === "module" ? [f.dataset.previous, name] : name);
->>>>>>> origin/master
+    const { previous, section } = f.dataset;
+    if (key === "renameGroup") send(key, [section, previous, name]);
+    else if (key.startsWith("rename") || key === "module") send(key, [previous, name]);
+    else send(key, name);
     dlg.close();
   }
   if (f.id === "flag") send("flag", f.elements.flag.value);
@@ -831,7 +795,19 @@ window.timado.listen((packet) => {
   if (packet.themes) themes = packet.themes;
   if (packet.timer) t = packet.timer;
   if (packet.report) report = packet.report;
+  if (packet.volume !== undefined && s) {
+    const previous = s.music_volume;
+    s.music_volume = packet.volume;
+    const slider = $("#focus-volume");
+    if (slider && (packet.volumeReset || document.activeElement !== slider)) {
+      slider.value = packet.volume;
+      $("#focus-volume-value").value = packet.volume + "%";
+    }
+    const setting = $('#prefs [name="music_volume"]');
+    if (setting?.valueAsNumber === previous) setting.value = packet.volume;
+  }
   if (packet.data) {
+    if (d?.section !== packet.data.section) selectedModules.clear();
     d = packet.data;
     s = d.settings;
     if (page === "Insights") send("report", range);

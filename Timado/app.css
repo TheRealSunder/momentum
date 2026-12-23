@@ -217,19 +217,13 @@ aside {
 }
 .section-picker {
   display: flex;
-<<<<<<< HEAD
-=======
   align-items: center;
->>>>>>> origin/master
   gap: 4px;
 }
 .section-picker select {
   flex: 1;
-<<<<<<< HEAD
-=======
   text-align: center;
   text-overflow: ellipsis;
->>>>>>> origin/master
   font-weight: 600;
   background: transparent;
   border-color: transparent;
@@ -346,8 +340,6 @@ header,
 }
 .group {
   padding: 12px 10px 4px;
-<<<<<<< HEAD
-=======
   overflow-wrap: anywhere;
 }
 .module-zone {
@@ -359,6 +351,10 @@ header,
 }
 .nav-file-title[draggable] {
   cursor: grab;
+}
+.nav-file-title.is-selected {
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+  background: var(--tint);
 }
 .drop-hint {
   color: var(--text-muted);
@@ -378,7 +374,6 @@ header,
 .section-list .setting-item:first-of-type,
 .section-list .pair + .setting-item {
   margin-top: 14px;
->>>>>>> origin/master
 }
 main {
   flex: 1;
@@ -454,18 +449,8 @@ footer,
 .stack article {
   padding: 20px 17px;
 }
-.stack article + article {
-  margin: 0;
-  border-top: var(--line);
-}
 .stack article > * + * {
   margin-top: 11px;
-}
-.stack .pair span {
-  color: var(--text-normal);
-}
-.stack h3 {
-  font-size: 15px;
 }
 #flag {
   gap: 4px;
@@ -473,7 +458,7 @@ footer,
 #flag button {
   padding-inline: 8px;
 }
-#flag input, .stack select {
+#flag input {
   font-size: 13px;
 }
 article,
@@ -516,30 +501,24 @@ dialog > * + *,
   line-height: 1.25;
 }
 .segments {
-<<<<<<< HEAD
-=======
   flex-wrap: wrap;
   justify-content: center;
->>>>>>> origin/master
   background: var(--background-secondary);
   border-radius: 9px;
   padding: 4px;
   gap: 2px;
 }
 .segments button {
-<<<<<<< HEAD
-=======
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
->>>>>>> origin/master
   font-size: 13px;
   padding: 6px 12px;
 }
-.segments button:disabled {
+.segments button:is(:disabled, [aria-disabled="true"]) {
   opacity: .72;
 }
-.segments button.is-active:disabled {
+.segments button.is-active:is(:disabled, [aria-disabled="true"]) {
   opacity: 1;
 }
 .dial {
@@ -621,6 +600,21 @@ button.mod-cta:hover:not(:disabled) {
 .timer footer button {
   color: var(--text-muted);
 }
+.music-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.music-controls input[type="range"] {
+  width: clamp(64px, 9vw, 136px);
+  padding: 0;
+  accent-color: var(--interactive-accent);
+}
+.music-controls output {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+}
 #edge::before {
   content: "";
   display: inline-block;
@@ -633,7 +627,6 @@ button.mod-cta:hover:not(:disabled) {
 #edge.connected::before {
   background: #54bb90;
 }
-.stack select,
 textarea,
 #name input {
   width: 100%;
@@ -707,8 +700,6 @@ textarea {
   padding: 12px 20px;
   z-index: 20;
 }
-<<<<<<< HEAD
-=======
 dialog {
   margin: auto;
   width: min(360px, 90vw);
@@ -717,9 +708,22 @@ dialog {
 #name .actions {
   justify-content: center;
 }
->>>>>>> origin/master
 dialog::backdrop {
   background: #0008;
+}
+#context-menu {
+  position: fixed;
+  z-index: 10;
+  min-width: 156px;
+  padding: 4px;
+  border: var(--line);
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+  box-shadow: 0 4px 16px #0005;
+}
+#context-menu button {
+  width: 100%;
+  justify-content: flex-start;
 }
 .calendar {
   display: grid;

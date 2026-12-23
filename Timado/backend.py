@@ -6,10 +6,7 @@ import math
 import time
 import queue
 import shutil
-<<<<<<< HEAD
-=======
 import tempfile
->>>>>>> origin/master
 import secrets
 import threading
 import datetime as dt
@@ -69,28 +66,15 @@ FROST = "#81a1c1"
 BLUE = "#5e81ac"
 SALMON = "#fc6e68"
 
-<<<<<<< HEAD
 SECTION_COLORS = {"Study": FROST, "Projects": SEA_GREEN, "Reading": YELLOW}
-=======
-SECTION_COLORS = {"CPTS": FROST, "INE": SEA_GREEN, "Security+": YELLOW}
->>>>>>> origin/master
 SUBSECTION_COLORS = (CYAN, GREEN, YELLOW, PURPLE, SEA_GREEN, ORANGE, FROST)
 
 # Calendar (dark -> light): <1h, 1-2h, 2-3h, 3-4h, 4h+
 CAL_COLORS = [BLUE, FROST, SEA_GREEN, GREEN, YELLOW]
 CAL_LABELS = ["< 1h", "1–2h", "2–3h", "3–4h", "4h +"]
 
-<<<<<<< HEAD
-ACTIVITIES = ["Reading", "Assessment", "Methodology"]
-ACT_COLORS = {"Reading": CYAN, "Assessment": GREEN, "Methodology": PURPLE,
-              "Unspecified": DISABLED}
 LEGACY_PHASES = {"Enumeration", "Pre-exploit", "Post-exploit", "Lateral movement"}
 DEFAULT_SECTION = "Study"
-NO_SUBSECTION = "No subsection"
-=======
-LEGACY_PHASES = {"Enumeration", "Pre-exploit", "Post-exploit", "Lateral movement"}
-DEFAULT_SECTION = "CPTS"
->>>>>>> origin/master
 
 # (name, start hour, end hour); late night wraps past midnight (23 -> 29 = 5 AM)
 TIME_BANDS = [("Morning", 5, 12), ("Afternoon", 12, 18),
@@ -125,36 +109,14 @@ DEFAULT_SETTINGS = {
     "music_file": "",           # empty = focus.mp3 next to the app
 }
 
-<<<<<<< HEAD
 DEFAULT_MODULES = ["Chapter one", "Practice exercises", "Review notes"]
-=======
-DEFAULT_MODULES = [
-    "Penetration Testing Process", "Getting Started", "Network Enumeration with Nmap",
-    "Footprinting", "Information Gathering - Web Edition", "Vulnerability Assessment",
-    "File Transfers", "Shells & Payloads", "Using the Metasploit Framework",
-    "Password Attacks", "Attacking Common Services",
-    "Pivoting, Tunneling, and Port Forwarding",
-    "Active Directory Enumeration & Attacks", "Using Web Proxies",
-    "Attacking Web Applications with Ffuf", "Login Brute Forcing",
-    "SQL Injection Fundamentals", "SQLMap Essentials", "Cross-Site Scripting (XSS)",
-    "File Inclusion", "File Upload Attacks", "Command Injections", "Web Attacks",
-    "Attacking Common Applications", "Linux Privilege Escalation",
-    "Windows Privilege Escalation", "Documentation & Reporting",
-    "Attacking Enterprise Networks",
-]
->>>>>>> origin/master
 
 DEFAULT_ALLOWLIST = """\
 # Sites allowed during a Lock-mode focus session. One per line.
 #   example.com      -> exactly that host
 #   *.example.com    -> example.com and every subdomain of it
 # Changes apply from the NEXT focus session, never the running one.
-<<<<<<< HEAD
 example.com
-=======
-academy.hackthebox.com
-*.htb-cloud.com
->>>>>>> origin/master
 """
 
 DEFAULT_BLOCKLIST = """\
@@ -162,11 +124,7 @@ DEFAULT_BLOCKLIST = """\
 #   example.com      -> exactly that host
 #   *.example.com    -> example.com and every subdomain of it
 # Changes apply from the NEXT focus session, never the running one.
-<<<<<<< HEAD
 *.example.org
-=======
-*.reddit.com
->>>>>>> origin/master
 """
 def load_settings():
     DATA_DIR.mkdir(exist_ok=True)
@@ -179,15 +137,11 @@ def load_settings():
     return settings
 
 
-<<<<<<< HEAD
-def save_settings(settings):
-    DATA_DIR.mkdir(exist_ok=True)
-    SETTINGS_FILE.write_text(json.dumps(settings, indent=2), encoding="utf-8")
-=======
 def save_settings(settings, path=SETTINGS_FILE):
     DATA_DIR.mkdir(exist_ok=True)
-    path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
->>>>>>> origin/master
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+    tmp.replace(path)
 
 
 def load_modules():
@@ -206,17 +160,14 @@ def load_modules():
 
 
 def legacy_section(name):
-<<<<<<< HEAD
     if name.casefold().startswith("reading "):
         return "Reading"
     if name.casefold().startswith("projects "):
         return "Projects"
-=======
     if name.casefold().startswith("security+ "):
         return "Security+"
     if name.casefold().startswith("ine "):
         return "INE"
->>>>>>> origin/master
     return DEFAULT_SECTION
 
 
@@ -232,32 +183,19 @@ def load_sections():
         return ({name: {"modules": modules, "subsections": {}} for name, modules in active.items()},
                 {name: {"modules": modules, "subsections": {}} for name, modules in deleted.items()})
     sections = {name: {"modules": [], "subsections": {}}
-<<<<<<< HEAD
                 for name in (DEFAULT_SECTION, "Projects", "Reading")}
-=======
-                for name in (DEFAULT_SECTION, "INE", "Security+")}
->>>>>>> origin/master
     for name in load_modules():
         sections[legacy_section(name)]["modules"].append(name)
     save_sections(sections, {})
     return sections, {}
 
 
-<<<<<<< HEAD
-def save_sections(active, deleted):
-    tmp = SECTIONS_FILE.with_suffix(".tmp")
-    data = {"version": 3, "active": active, "deleted": deleted}
-    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n",
-                   encoding="utf-8")
-    tmp.replace(SECTIONS_FILE)
-=======
 def save_sections(active, deleted, path=SECTIONS_FILE):
     tmp = path.with_suffix(".tmp")
     data = {"version": 3, "active": active, "deleted": deleted}
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n",
                    encoding="utf-8")
     tmp.replace(path)
->>>>>>> origin/master
 
 
 def load_meta():
@@ -273,21 +211,6 @@ def load_meta():
     return meta
 
 
-<<<<<<< HEAD
-def save_meta(meta):
-    DATA_DIR.mkdir(exist_ok=True)
-    tmp = META_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps({"version": 2, "sections": meta}, indent=2,
-                             ensure_ascii=False), encoding="utf-8")
-    tmp.replace(META_FILE)
-
-
-def meta_for(meta, name):
-    m = meta.setdefault(name, {})
-    m.setdefault("methodology", False)
-    m.setdefault("flags", [])
-    return m
-=======
 def save_meta(meta, path=META_FILE):
     DATA_DIR.mkdir(exist_ok=True)
     tmp = path.with_suffix(".tmp")
@@ -301,7 +224,12 @@ def unique_name(value, existing):
     if not name or name.casefold() in {x.casefold() for x in existing}:
         raise ValueError("Choose a unique, nonempty name.")
     return name
->>>>>>> origin/master
+
+
+def meta_for(meta, name):
+    m = meta.setdefault(name, {})
+    m.setdefault("flags", [])
+    return m
 
 
 def migrate_log():
@@ -923,10 +851,7 @@ class PomodoroApp:
         DATA_DIR.mkdir(exist_ok=True)
         migrate_log()
         self.settings = load_settings()
-<<<<<<< HEAD
-=======
         self.activities = self.settings.setdefault("activities", ["Reading"])
->>>>>>> origin/master
         self.sections, self.deleted_sections = load_sections()
         self.section_meta = load_meta()
         self.selections = self.settings.setdefault("section_selections", {})
@@ -993,11 +918,7 @@ class PomodoroApp:
 
     def saved_activity(self):
         activity = self.selections.get(self.current_section, {}).get("activity")
-<<<<<<< HEAD
-        return activity if activity in ACTIVITIES else "Reading"
-=======
-        return activity if activity in self.activities else "Reading"
->>>>>>> origin/master
+        return activity if activity in self.activities else self.activities[0]
 
     def remember_selection(self):
         self.settings["last_section"] = self.current_section
@@ -1203,11 +1124,8 @@ class PomodoroApp:
     def select(self, section, module=None, activity=None):
         if section not in self.sections:
             raise ValueError("Unknown section")
-<<<<<<< HEAD
-=======
         if activity is not None and activity not in self.activities:
             raise ValueError("Unknown activity")
->>>>>>> origin/master
         self.current_section = section
         self.restore_selection()
         if module is not None:
@@ -1217,8 +1135,6 @@ class PomodoroApp:
         self.activity = activity or self.saved_activity()
         self.remember_selection()
 
-<<<<<<< HEAD
-=======
     def rename_section(self, old, new):
         if old not in self.sections:
             raise ValueError("Unknown section")
@@ -1234,20 +1150,65 @@ class PomodoroApp:
         current = new if old == self.current_section else self.current_section
         settings = dict(self.settings, last_section=current,
                         section_selections=renamed(self.selections))
+        self.save_rename("section", old, new, settings, sections, meta)
+        self.sections, self.section_meta, self.settings = sections, meta, settings
+        self.selections = settings["section_selections"]
+        self.current_section = current
+        if self.session_section == old:
+            self.session_section = new
+
+    def edit_activity(self, old, new=None):
+        if old not in self.activities:
+            raise ValueError("Unknown activity.")
+        if new is None:
+            if len(self.activities) == 1:
+                raise ValueError("Keep at least one activity.")
+            if self.running and self.mode == "focus" and self.session_activity == old:
+                raise ValueError("Finish this focus session before removing its activity.")
+            activities = [name for name in self.activities if name != old]
+        else:
+            new = unique_name(new, (name for name in self.activities if name != old))
+            if new == old:
+                return
+            activities = [new if name == old else name for name in self.activities]
+
+        replacement = new if new is not None else activities[0]
+        selections = {
+            section: dict(selection, activity=replacement)
+            if selection.get("activity") == old else selection
+            for section, selection in self.selections.items()
+        }
+        settings = dict(self.settings, activities=activities, section_selections=selections)
+        if settings["last_activity"] == old:
+            settings["last_activity"] = replacement
+        if new is None:
+            save_settings(settings)
+        else:
+            self.save_rename("activity", old, new, settings)
+            if self.session_activity == old:
+                self.session_activity = new
+        self.settings, self.activities, self.selections = settings, activities, selections
+        if self.activity == old:
+            self.activity = replacement
+
+    def save_rename(self, field, old, new, settings, sections=None, meta=None):
         # Prepare all replacements before changing the live files. A locked CSV
         # must not leave settings or review flags pointing at a different name.
         with tempfile.TemporaryDirectory(dir=DATA_DIR) as folder:
             stage = Path(folder)
-            save_sections(sections, self.deleted_sections, stage / SECTIONS_FILE.name)
-            save_meta(meta, stage / META_FILE.name)
+            paths = []
+            if sections is not None:
+                save_sections(sections, self.deleted_sections, stage / SECTIONS_FILE.name)
+                save_meta(meta, stage / META_FILE.name)
+                paths.extend([SECTIONS_FILE, META_FILE])
             save_settings(settings, stage / SETTINGS_FILE.name)
-            paths = [SECTIONS_FILE, META_FILE, SETTINGS_FILE]
+            paths.append(SETTINGS_FILE)
             if LOG_FILE.exists() and LOG_FILE.stat().st_size:
                 with LOG_FILE.open(newline="", encoding="utf-8") as src, \
                      (stage / LOG_FILE.name).open("w", newline="", encoding="utf-8") as dst:
                     reader, writer = csv.reader(src), csv.writer(dst)
                     header = next(reader)
-                    index = header.index("section")
+                    index = header.index(field)
                     writer.writerow(header)
                     changed = False
                     for row in reader:
@@ -1272,16 +1233,10 @@ class PomodoroApp:
                     else:
                         path.unlink()
                 raise
-        self.sections, self.section_meta, self.settings = sections, meta, settings
-        self.selections = settings["section_selections"]
-        self.current_section = current
-        if self.session_section == old:
-            self.session_section = new
         for row in self.rows:
-            if row["section"] == old:
-                row["section"] = new
+            if row[field] == old:
+                row[field] = new
 
->>>>>>> origin/master
     def dispatch(self, action, value=None):
         s = self.settings
         section = self.current_section
@@ -1295,58 +1250,52 @@ class PomodoroApp:
             self.stop()
         elif action == "skip":
             self.skip_break()
-<<<<<<< HEAD
-        elif action in ("section", "restore", "archive", "group", "ungroup", "module", "move"):
-            name = value.strip()
-            if action in ("section", "group", "module"):
-                existing = {"section":[*self.sections, *self.deleted_sections],
-                            "group":[*self.subsections, NO_SUBSECTION], "module":self.modules}[action]
-                if not name or name.casefold() in {x.casefold() for x in existing}:
-                    raise ValueError("Choose a unique, nonempty name.")
-            if action == "section":
-                self.sections[name] = {"modules":[], "subsections":{}}
-                section = name
-            elif action == "archive":
-                if len(self.sections) == 1 or (self.running and section == self.session_section):
-                    raise ValueError("Keep one active section and finish the current session first.")
-                self.deleted_sections[section] = self.sections.pop(section)
-                section = next(iter(self.sections))
-            elif action == "restore":
-                self.sections[name] = self.deleted_sections.pop(name)
-                section = name
-            elif action == "group":
-                self.subsections[name] = []
-            elif action == "ungroup":
-                self.main_modules.extend(self.subsections.pop(name))
-            elif action == "module":
-                self.main_modules.append(name)
-            elif action == "move":
-                dest = self.subsections[name] if name else self.main_modules
-                for group in [self.main_modules, *self.subsections.values()]:
-                    if self.current_module in group:
-                        group.remove(self.current_module)
-                        dest.append(self.current_module)
-                        break
-            save_sections(self.sections, self.deleted_sections)
-            self.select(section, name if action == "module" else None)
-        elif action in ("flag", "done", "method"):
-            if action == "done":
-                sec, mod, idx = value
-                self.section_meta[sec][mod]["flags"].pop(idx)
-            elif self.current_module:
-                info = meta_for(self.meta, self.current_module)
-                if action == "method":
-                    info["methodology"] = not info["methodology"]
-                elif value.strip():
-                    info["flags"].append(value.strip())
-=======
         elif action == "rename":
             self.rename_section(*value)
         elif action == "addActivity":
             name = unique_name(value, self.activities)
             self.activities.append(name)
             self.select(section, self.current_module, name)
-        elif action in ("section", "restore", "archive", "group", "ungroup", "module", "move"):
+        elif action == "renameActivity":
+            self.edit_activity(*value)
+        elif action == "removeActivity":
+            self.edit_activity(value)
+        elif action == "renameGroup":
+            source, old, new = value
+            if source not in self.sections or old not in self.sections[source]["subsections"]:
+                raise ValueError("Unknown subsection.")
+            layout = self.sections[source]
+            groups = layout["subsections"]
+            new = unique_name(new, ["Ungrouped", *(name for name in groups if name != old)])
+            sections = dict(self.sections)
+            sections[source] = dict(layout, subsections={
+                new if name == old else name: modules for name, modules in groups.items()
+            })
+            save_sections(sections, self.deleted_sections)
+            self.sections = sections
+            if self.session_section == source and self.session_subsection == old:
+                self.session_subsection = new
+        elif action == "move":
+            source, modules, name = value if isinstance(value, list) else (section, self.current_module, value)
+            if source != section:
+                raise ValueError("Section changed. Drag the modules again.")
+            if isinstance(modules, str):
+                modules = [modules]
+            selected = set(modules)
+            if not selected or not selected.issubset(self.modules) or (name and name not in self.subsections):
+                raise ValueError("Unknown module or subsection.")
+            groups = {"": self.main_modules, **self.subsections}
+            moved = [module for group, items in groups.items() if group != name
+                     for module in items if module in selected]
+            if moved:
+                groups = {group: [module for module in items if group == name or module not in selected]
+                          for group, items in groups.items()}
+                groups[name].extend(moved)
+                sections = dict(self.sections)
+                sections[section] = {"modules": groups.pop(""), "subsections": groups}
+                save_sections(sections, self.deleted_sections)
+                self.sections = sections
+        elif action in ("section", "restore", "archive", "group", "ungroup", "module"):
             selected = None
             if action == "section":
                 name = unique_name(value, [*self.sections, *self.deleted_sections])
@@ -1372,16 +1321,6 @@ class PomodoroApp:
                 selected = unique_name(name, self.modules)
                 dest = self.subsections[group] if group else self.main_modules
                 dest.append(selected)
-            elif action == "move":
-                source, module, name = value if isinstance(value, list) else (section, self.current_module, value)
-                if source != section:
-                    raise ValueError("Section changed. Drag the module again.")
-                if module not in self.modules or (name and name not in self.subsections):
-                    raise ValueError("Unknown module or submodule.")
-                dest = self.subsections[name] if name else self.main_modules
-                if module not in dest:
-                    self.subsections.get(self.subsection_for(module), self.main_modules).remove(module)
-                    dest.append(module)
             save_sections(self.sections, self.deleted_sections)
             self.select(section, selected)
         elif action in ("flag", "done"):
@@ -1389,10 +1328,22 @@ class PomodoroApp:
                 sec, mod, idx = value
                 self.section_meta[sec][mod]["flags"].pop(idx)
             elif self.current_module and value.strip():
-                info = self.meta.setdefault(self.current_module, {})
-                info.setdefault("flags", []).append(value.strip())
->>>>>>> origin/master
+                meta_for(self.meta, self.current_module)["flags"].append(value.strip())
             save_meta(self.section_meta)
+        elif action in ("volume", "volumePreview"):
+            if type(value) is not int or not 0 <= value <= 100:
+                raise ValueError("Volume must be between 0 and 100.")
+            if action == "volume":
+                try:
+                    save_settings(dict(s, music_volume=value))
+                except OSError:
+                    self.apply_volume()
+                    send(volume=s["music_volume"], volumeReset=True)
+                    raise
+                s["music_volume"] = value
+                send(volume=value)
+            self.apply_volume(volume=value)
+            return
         elif action == "settings":
             for key in ("allow","block"):
                 if key in value:

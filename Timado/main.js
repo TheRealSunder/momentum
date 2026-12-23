@@ -20,6 +20,67 @@ let win,
   timer,
   closing = false,
   errors = "";
+const clockGlyphs = [
+  "111101101101111", // 0
+  "010110010010111",
+  "111001111100111",
+  "111001111001111",
+  "101101111001001",
+  "111100111001111",
+  "111100111101111",
+  "111001001001001",
+  "111101111101111",
+  "111101111001111", // 9
+];
+let trayMinutes;
+function updateTray() {
+  if (!tray) return;
+  const { remaining, mode, paused } = timer;
+  const minutes = Math.floor(remaining / 60);
+  const pad = (n) => String(n).padStart(2, "0");
+  const fullTime = pad(minutes) + ":" + pad(remaining % 60);
+  const wholeMinutes = Math.ceil(remaining / 60);
+  tray.setToolTip("Timado • " + fullTime + " • " + mode.replace("_", " ") +
+    (paused ? " • paused" : ""));
+  if (trayMinutes === wholeMinutes) return;
+
+  // Draw pixel-aligned digits for the 16 px Windows tray slot.
+  const size = 16;
+  const scale = 2;
+  const width = size * scale;
+  const bitmap = Buffer.alloc(width * width * 4);
+  function pixel(x, y, color) {
+    for (let dy = 0; dy < scale; dy++)
+      for (let dx = 0; dx < scale; dx++)
+        bitmap.writeUInt32LE(color, (((y * scale + dy) * width) + x * scale + dx) * 4);
+  }
+  for (let y = 1; y < size - 1; y++)
+    for (let x = 0; x < size; x++)
+      pixel(x, y, 0xff23232e);
+
+  const digits = String(wholeMinutes);
+  const cellWidth = Math.max(1, 4 - digits.length);
+  const cellHeight = 2;
+  const gap = cellWidth === 1 ? 1 : 2;
+  const textWidth = digits.length * 3 * cellWidth + (digits.length - 1) * gap;
+  let x = Math.floor((size - textWidth) / 2);
+  const y = (size - 5 * cellHeight) / 2;
+  const textColor = 0xfff5f5fa;
+  for (const digit of digits) {
+    const glyph = clockGlyphs[Number(digit)];
+    for (let i = 0; i < glyph.length; i++) {
+      if (glyph[i] !== "1") continue;
+      const left = x + (i % 3) * cellWidth;
+      const top = y + Math.floor(i / 3) * cellHeight;
+      for (let dy = 0; dy < cellHeight; dy++)
+        for (let dx = 0; dx < cellWidth; dx++)
+          pixel(left + dx, top + dy, textColor);
+    }
+    x += 3 * cellWidth + gap;
+  }
+  tray.setImage(nativeImage.createFromBitmap(bitmap, { width, height: width, scaleFactor: scale }));
+  trayMinutes = wholeMinutes;
+}
 const send = (packet) => {
   if (win && !win.isDestroyed()) win.webContents.send("packet", packet);
 };
@@ -126,23 +187,21 @@ async function action(_, key, val) {
         "stop",
         "skip",
         "section",
-<<<<<<< HEAD
-=======
         "rename",
         "addActivity",
->>>>>>> origin/master
+        "renameActivity",
+        "removeActivity",
         "restore",
         "archive",
         "group",
+        "renameGroup",
         "ungroup",
         "module",
         "move",
         "flag",
         "done",
-<<<<<<< HEAD
-        "method",
-=======
->>>>>>> origin/master
+        "volume",
+        "volumePreview",
         "settings",
         "report",
         "refresh",
@@ -201,15 +260,7 @@ function launch() {
       }
       if (packet.timer) {
         timer = packet.timer;
-        if (tray)
-          tray.setToolTip(
-            "Timado • " +
-              timer.mode.replace("_", " ") +
-              " • " +
-              Math.ceil(timer.remaining / 60) +
-              " min" +
-              (timer.paused ? " • paused" : ""),
-          );
+        updateTray();
       }
       if (packet.phaseEnded) {
         showCompletion(packet.phaseEnded, packet.message);

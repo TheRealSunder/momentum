@@ -33,17 +33,12 @@ The interface uses Obsidian color variables, theme classes and selected workspac
 
 ## Study
 
-<<<<<<< HEAD
-- Use the three dots above your modules to create, archive or restore a section. Use Group to create a subsection and the selected module dropdown to move a module. Ctrl+F or Cmd+F searches.
-- Choose an activity and start focus. Switching modules during a session selects the next target. The current log retains the original selection. Stop saves qualifying partial sessions. The timer runs while minimized. On Windows, use the tray icon to reopen.
-=======
-- Use **+** beside the section picker to create a section. Open **Sections** in the left toolbar to rename any active section, archive it, or restore an archived section. Renaming updates the section name in past sessions and keeps review flags with their modules.
-- Organize work as **Section → Submodule → Module**. The folder button creates a submodule. Use **+** beside its name to add a module directly, or drag a module onto a submodule or **Ungrouped**. The **Move module** dropdown in Module details also works. Ctrl+F or Cmd+F searches.
-- **Reading** is the only built-in timer activity. Use **+** next to it to add activities such as Writing or Practice. Activities are available across sections, and each section remembers its selection.
-- Switching modules during a session selects the next target. The current log retains the original module and activity. Stop saves qualifying partial sessions. The timer runs while minimized. On Windows, use the tray icon to reopen.
->>>>>>> origin/master
+- Use **+** beside the section picker to create a section. Right-click the picker or an active row on the **Sections** page to rename or archive it. Restore archived sections from the **Sections** page.
+- Organize work as **Section → Subsection → Module**. Right-click a subsection header to rename it or move its modules to **Ungrouped** and remove it. Ctrl-click or Cmd-click module rows to select several modules, then drag one of the selected rows onto a subsection or **Ungrouped**. Ctrl+F or Cmd+F searches.
+- Use **+** beside the activity buttons to add activities. Right-click an activity to rename or remove it. Activities are available across sections, and each section remembers its selection.
+- Switching modules during a session selects the next target. Stop saves qualifying partial sessions. The timer runs while minimized, and the Windows system tray shows the remaining time. Click it to reopen Timado.
 - Insights uses bar charts and Calendar shows a month at a time. Review collects flags across active sections. The reports and notifications have been redesigned from the original Tkinter views.
-- For optional music, install pygame in the same Python environment, for example with `py -3 -m pip install pygame` on Windows. Restart and choose your own local audio in Settings or put focus.mp3 next to backend.py. No track is included.
+- For optional music, install pygame in the same Python environment, for example with `py -3 -m pip install pygame` on Windows. Restart and choose your own local audio in Settings or put focus.mp3 next to backend.py. Adjust the volume from the Focus tab.
 
 ## Verification
 
