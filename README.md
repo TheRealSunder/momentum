@@ -8,13 +8,24 @@ Momentum helps you build a more productive day, one focused session at a time. *
 
 Choose a module, pick an activity, and start the timer. Timado pairs focus blocks with short breaks and schedules a longer rest after four blocks by default. If you switch modules midway through a session, the clock stays with the original task. Your new selection is ready for the next round.
 
+![Timado counting down a sketching session in Illustration, with two review flags and 75 minutes logged toward a two-hour goal](docs/screenshots/timado-focus.png)
+
 The calendar shows when you showed up. Insights breaks down the time you spent, and Review gathers the items you flagged for another pass.
+
+<details>
+<summary>See how 25 focus sessions add up across five modules</summary>
+
+![Timado Insights showing 10 hours and 25 minutes over seven days, with Illustration leading at two and a half hours](docs/screenshots/timado-insights.png)
+
+</details>
 
 ## 02 · Sisyphus
 
 *What made today worth repeating?*
 
 Start with a morning routine, add a task with **N**, and let the Windows tray agent keep reminders close. At the end of the day, record a highlight, rate the day, or review your habits. A day rolls over at 4 AM by default, so a late study session can stay with the evening that started it.
+
+![Sisyphus Today showing a week of highlights and ratings, morning and evening routines, and a completed sketch alongside two open tasks](docs/screenshots/sisyphus-today.png)
 
 ### A day in both apps
 
@@ -27,7 +38,7 @@ Timado writes each logged session to `Timado/data/sessions.csv`. In Sisyphus, ch
 ## Features
 
 - **Modular setup.** Run either app on its own. Each has its own Electron interface, Python backend, and local storage. The CSV is the only connection you need.
-- **Flexible routines.** Rename Timado sections, drag modules between submodules, and add your own timer activities. In Sisyphus, edit morning habits, evening habits, and hobbies independently.
+- **Flexible routines.** Rename Timado sections, drag modules between subsections, and add your own timer activities. In Sisyphus, edit morning habits, evening habits, and hobbies independently.
 - **A workspace of your own.** Choose light or dark mode, import a trusted Obsidian theme, or adjust the interface with CSS.
 - **Local records.** Session logs, journal entries, pairing credentials, and custom routines stay in ignored folders. Back up both apps’ `data` folders and `Sisyphus/config` separately.
 
