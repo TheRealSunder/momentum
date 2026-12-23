@@ -31,6 +31,10 @@ Timado writes each logged session to `Timado/data/sessions.csv`. In Sisyphus, ch
 - **A workspace of your own.** Choose light or dark mode, import a trusted Obsidian theme, or adjust the interface with CSS.
 - **Local records.** Session logs, journal entries, pairing credentials, and custom routines stay in ignored folders. Back up both apps’ `data` folders and `Sisyphus/config` separately.
 
+### Optional extra · Microsoft Edge
+
+**Timado and Sisyphus both work without the extension.** If you want the timer in your browser, [Timado Focus Lock](Edge/README.md) shows the countdown in Edge. Use **Track** to see time spent by site, or **Lock** to limit distractions during focus blocks. You choose which sites to allow or block.
+
 ## Installation
 
 For both apps, use **Windows** with Git, Node.js 22.12 or newer, npm, Python 3.11 or newer, and MinGW-w64 with C++17 support. Make sure `python` and `g++` work in PowerShell. The compiler builds the Sisyphus tray agent. Timado alone needs no compiler.
@@ -54,4 +58,4 @@ cd ..
 
 **3. Launch both apps.** Double-click [Start-Timado.cmd](Timado/Start-Timado.cmd) and [Start Sisyphus.cmd](Sisyphus/Start%20Sisyphus.cmd) in File Explorer. Finish a focus block in Timado, then open its CSV from **Study** in Sisyphus.
 
-For optional music and browser pairing, see the [Timado guide](Timado/README.md). For reminders and launch at sign-in, see the [Sisyphus guide](Sisyphus/README.md).
+For music, see the [Timado guide](Timado/README.md). For reminders and launch at sign-in, see the [Sisyphus guide](Sisyphus/README.md). To add browser features later, follow the [optional Edge setup](Edge/README.md).

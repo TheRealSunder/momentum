@@ -15,7 +15,7 @@ On macOS or Linux, open a terminal in this folder, run `npm ci` once and then `n
 
 Close the Tkinter app. Back up its entire data folder. Copy that folder into this extracted Timado directory beside backend.py so the log is Timado/data/sessions.csv. Avoid nesting data/data. If you tried the new app first, move its test data folder aside before copying. Do not run both apps against the same data or bridge port.
 
-The first launch imports legacy modules and can upgrade sessions.csv with a backup. Keep server.json private. Copying it retains the existing extension pairing. If you start fresh, use Settings to copy the new token to your existing extension. The Edge extension is separate. Browser tracking and locking require it to be installed and connected.
+The first launch imports legacy modules and can upgrade sessions.csv with a backup. Keep server.json private. Copying it retains the existing extension pairing. If you start fresh, use Settings to copy the new token to your existing extension. The [optional Edge extension](../Edge/README.md) is included in the repository and installed separately. Browser tracking and locking require it to be installed and connected.
 
 ## Themes
 
