@@ -1,0 +1,22 @@
+.theme-dark {
+  --background-primary: #15201f;
+  --background-secondary: #101918;
+  --background-primary-alt: #1d2b28;
+  --background-modifier-border: #31433e;
+  --text-normal: #e6eee5;
+  --text-muted: #a2b6ac;
+  --interactive-accent: #a9dcb2;
+  --text-accent: #a9dcb2;
+  --text-on-accent: #122618;
+}
+.theme-light {
+  --background-primary: #f8f7ef;
+  --background-secondary: #ebeee3;
+  --background-primary-alt: #fffef8;
+  --background-modifier-border: #d3d9cd;
+  --text-normal: #22372d;
+  --text-muted: #617264;
+  --interactive-accent: #326a4c;
+  --text-accent: #326a4c;
+  --text-on-accent: white;
+}

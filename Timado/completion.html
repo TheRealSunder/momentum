@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'" />
+    <title>Timado</title>
+    <link rel="stylesheet" href="app.css" />
+    <style>
+      body { display: flex; flex-direction: column; padding: 24px; height: 100vh; box-sizing: border-box; }
+      h1 { margin: 0; font-size: 24px; color: var(--text-accent); }
+      p { overflow: auto; overflow-wrap: anywhere; line-height: 1.5; }
+      button { margin: auto 0 0 auto; }
+    </style>
+    <script defer src="completion.js"></script>
+  </head>
+  <body>
+    <h1></h1>
+    <p></p>
+    <button class="mod-cta">Dismiss</button>
+  </body>
+</html>

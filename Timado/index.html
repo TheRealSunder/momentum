@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Timado</title>
+    <link rel="stylesheet" href="app.css" />
+    <script defer src="ui.js"></script>
+  </head>
+  <body class="theme-dark is-desktop">
+    <div class="app-container">
+      <nav aria-label="Timado" class="workspace-ribbon"></nav>
+      <div class="workspace">
+        <aside aria-label="Modules" class="workspace-split mod-left-split"></aside>
+        <main class="workspace-leaf mod-active">
+          <div class="view-content">Opening Timado…</div>
+        </main>
+      </div>
+    </div>
+    <dialog></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

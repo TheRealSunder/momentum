@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 256" width="1080" height="256">
+  <title>Momentum</title>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".5">
+      <stop stop-color="#151932"/><stop offset=".62" stop-color="#393664"/><stop offset="1" stop-color="#a56685"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffe5a8"/><stop offset="1" stop-color="#fa9988"/>
+    </linearGradient>
+  </defs>
+  <rect width="1080" height="256" fill="url(#sky)"/>
+  <g fill="#ffe6bc">
+    <circle cx="550" cy="54" r="2"/><circle cx="626" cy="132" r="1.5"/><circle cx="927" cy="35" r="2"/><circle cx="1012" cy="90" r="1.5"/>
+    <path d="M681 43l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/>
+  </g>
+  <circle cx="818" cy="136" r="83" fill="url(#sun)"/>
+  <g stroke-linecap="round" fill="none">
+    <path stroke="#ffe5a8" stroke-width="8" d="M804 37h28m-14 1v13m63 18 10-10"/>
+    <path stroke="#593d60" stroke-width="7" d="M818 82v54l32 15"/>
+    <circle cx="818" cy="136" r="72" stroke="#593d60" stroke-width="6" stroke-dasharray="2 35.7"/>
+  </g>
+  <path fill="#775784" d="M400 256 637 149 709 180 766 136 885 196 1014 113 1080 144V256Z"/>
+  <path fill="#423969" d="M253 256 564 174 640 201 733 163 799 201 958 123 1080 202V256Z"/>
+  <path fill="#191c39" d="M0 223Q282 262 554 215T816 222L1080 135V256H0Z"/>
+  <path fill="none" stroke="#ffcc9f" stroke-width="3" d="M816 222 1080 135"/>
+  <circle cx="954" cy="151" r="24" fill="#191c39" stroke="#ffcc9f" stroke-width="3"/>
+  <text x="58" y="132" fill="#fff1d8" font-family="Georgia,serif" font-size="86" letter-spacing="-3">Momentum</text>
+  <text x="64" y="175" fill="#dfc7ff" font-family="monospace" font-size="16" letter-spacing="5">TIMADO  ×  SISYPHUS</text>
+</svg>

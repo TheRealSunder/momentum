@@ -1,0 +1,1 @@
+{"name":"sisyphus-electron","version":"1.0.0","private":true,"main":"main.js","scripts":{"start":"electron .","test":"python -B -m unittest && electron . --smoke"},"devDependencies":{"electron":"45.8.2"}}
