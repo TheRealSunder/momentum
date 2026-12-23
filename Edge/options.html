@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Timado Focus Lock — Settings</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { max-width: 520px; margin: 56px auto; padding: 0 24px; }
+    h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+    .field { margin-top: 22px; }
+    .field label { display: block; margin-bottom: 6px; }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 24px; }
+    ol { padding-left: 18px; color: var(--dsg); }
+    li { margin: 4px 0; }
+    #status { margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Timado Focus Lock</h1>
+    <div class="muted">Connects Edge to Timado on this computer.</div>
+    <div class="hr" style="margin:22px 0 10px"></div>
+    <ol>
+      <li>Open the Timado app → <b>Settings</b> → <b>Copy extension token</b>.</li>
+      <li>Paste it below and press <b>Save &amp; test</b>.</li>
+      <li>Pick Track or Lock in the app's Settings. Allowed sites are edited there too.</li>
+    </ol>
+    <div class="field">
+      <label class="caps" for="token">Token</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label class="caps" for="port">Port</label>
+      <input id="port" type="number" min="1024" max="65535" style="width:140px">
+    </div>
+    <div class="row">
+      <button class="primary" id="save">Save &amp; test</button>
+      <span id="status" class="muted"></span>
+    </div>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

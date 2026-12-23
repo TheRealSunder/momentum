@@ -1,0 +1,17 @@
+node_modules/
+themes/
+data/
+/config/
+/build/
+/dist/
+/*.exe
+__pycache__/
+*.bak
+
+# Legacy Tk files. Startup still uses helpers from tools/install.py.
+/references/
+/ui/
+/agent/main.cpp
+/agent/power_log.hpp
+/tools/*
+!/tools/install.py

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Locked — focus session</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    main { width: 440px; text-align: center; padding: 24px; }
+    .clock { font-size: 96px; font-weight: 200; letter-spacing: -2px; line-height: 1; margin: 14px 0 10px; }
+    .what { color: var(--dsg); margin-bottom: 30px; }
+    .site { font-size: 13px; color: var(--sg); margin-bottom: 26px; word-break: break-all; }
+    .site b { color: var(--onyx); font-weight: 600; }
+    .actions { display: flex; gap: 8px; justify-content: center; }
+    #unlockBox { text-align: left; margin-top: 18px; display: none; }
+    #unlockBox .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+    .note { font-size: 12px; margin-top: 6px; }
+    #free { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="locked">
+      <div class="caps"><span class="dot"></span><span id="phase">Focus · locked</span></div>
+      <div class="clock" id="clock">--:--</div>
+      <div class="what" id="what"></div>
+      <div class="site">Blocked: <b id="host"></b></div>
+      <div class="actions">
+        <button class="primary" id="back">Go back</button>
+      </div>
+      <div style="margin-top:22px"><button class="link" id="need">I need this site</button></div>
+      <div id="unlockBox">
+        <div class="hr"></div>
+        <label class="caps" for="reason">Why do you need it?</label>
+        <textarea id="reason" placeholder="e.g. the PoC repo for this exploit" maxlength="300"></textarea>
+        <div class="note muted">Unlocks only this site, for 5 minutes. The reason is logged.</div>
+        <div class="error" id="err"></div>
+        <div class="row">
+          <button id="cancel">Cancel</button>
+          <button class="primary" id="unlock">Unlock for 5 min</button>
+        </div>
+      </div>
+    </div>
+    <div id="free">
+      <div class="caps"><span class="dot off"></span><span id="freeTitle">Not locked</span></div>
+      <p class="muted" id="freeText"></p>
+      <button class="primary" id="open">Open the site</button>
+    </div>
+  </main>
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>
